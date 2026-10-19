@@ -1,0 +1,1 @@
+[WorldAPI on GitHub](https://github.com/MairwunNx/minecraft-worldapi) · [Related projects](https://github.com/MairwunNx/minecraft-worldapi#related-projects) · [Issues](https://github.com/MairwunNx/minecraft-worldapi/issues)

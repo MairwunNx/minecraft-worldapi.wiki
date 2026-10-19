@@ -1,0 +1,32 @@
+**[Home](Home)**
+
+**Server owners**
+- [Installation](Installation)
+- [First steps](First-steps)
+- [Tokens and permissions](Tokens-and-permissions)
+- [Admin panel](Admin-panel)
+- [Configuration](Configuration)
+- [Reverse proxy](Reverse-proxy)
+- [Security](Security)
+- [Monitoring](Monitoring)
+- [MCP](MCP)
+- [FAQ](FAQ)
+
+**API**
+- [REST API](REST-API)
+- [Server](API-Server)
+- [Worlds and blocks](API-Worlds-and-blocks)
+- [Players](API-Players)
+- [Leaderboards](API-Leaderboards)
+- [Events](API-Events)
+- [Files](API-Files)
+- [Access control](API-Access-control)
+- [WebSocket](WebSocket)
+- [Extensions](Extensions)
+- [Java scripts](Java-scripts)
+
+**Developers**
+- [Building from source](Building-from-source)
+- [Architecture](Architecture)
+- [Development](Development)
+- [Releasing](Releasing)
