@@ -9,6 +9,8 @@ Worlds and what's in them: rules, the border, blocks, chunks, containers, and en
 | `PATCH /worlds/{world}` | `world:write` | Change time, weather, difficulty, spawn, or PvP |
 | `GET /worlds/{world}/border` | `server:read` | World border |
 | `PATCH /worlds/{world}/border` | `world:write` | Resize or move the world border |
+| `GET /spawn` | `server:read` | Where players join for the first time and respawn without a bed |
+| `PATCH /spawn` | `world:write` | Move the spawn point, change its world, or its respawn radius |
 | `GET /worlds/{world}/gamerules` | `server:read` | Every game rule with its type, value, and default |
 | `PATCH /worlds/{world}/gamerules` | `world:write` | Set game rules |
 | `GET /worlds/{world}/locate` | `server:read` (+ `players:private`) | Find the nearest blocks, biomes, or structures |
@@ -62,6 +64,7 @@ Worlds and what's in them: rules, the border, blocks, chunks, containers, and en
 ## Notes
 
 - **Finding things.** `GET /worlds/{world}/locate?kind=block|biome|structure&target=…` finds the nearest of anything. Block search (`target=minecraft:diamond_ore,#minecraft:logs`) reads copies of chunks that are already loaded, off the server thread, and never loads more. It needs a token whatever `auth.anonymous` says, because it would show ores through walls. Biomes and structures ask the world generator, so they reach unexplored land; structures take prefixes, so `village` finds every kind of village. Visitors locate only when they may see coordinates.
+- **The spawn point.** `GET /spawn` names the world players respawn in, the point with `yaw` and `pitch`, `respawnRadius` (that world's `respawn_radius` game rule: players land at a random spot this far around the point), and `spawnProtection` from server.properties. `PATCH /spawn` takes any of `world`, `x`, `y`, `z`, `yaw`, `pitch`, and `respawnRadius`; the coordinates come together. `{"world": "world_nether"}` alone moves the respawn to that world's own point. Every world keeps a point of its own for teleports, which `GET /worlds/{world}` shows as `spawn`; only the respawn world's point is where players appear.
 - **Finding chests.** `GET /worlds/{world}/containers?x=&y=&z=&radius=&item=minecraft:diamond` finds chests, barrels, shulker boxes, hoppers, and the like in loaded chunks, nearest first, with how many of the items each holds, or their five most plentiful items without `item`. A double chest counts once. `GET /blocks/{x}/{y}/{z}` shows one in full.
 - **Taking part of a stack.** `POST …/slots/{slot}/take` with `{"amount": n}` takes items and leaves the rest of the stack as it was. It works the same in containers, inventories, and ender chests.
 - **What lags.** `GET /worlds/{world}/entities/summary` counts entities per type, dropped items, villagers, named mobs, and pets, and names the ten busiest chunks with their block entities and hoppers, for the whole world or around a point. `GET /worlds/{world}/chunks?sort=entities` and the entity types in `GET /server/performance` add to it.
