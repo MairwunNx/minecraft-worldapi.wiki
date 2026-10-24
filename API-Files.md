@@ -20,7 +20,7 @@
    - or the last `tail` lines;
    - or, with `grep` (text, or a regular expression with `regex=true`), the matching lines with `context` lines around each, `--` between groups.
 
-`totalLines` and `matches` count the whole file. Lines past 2000 characters are cut, an answer stops at `limits.maxReadChars`, and gzipped logs read as text.
+`totalLines` and `matches` count the whole file. A grep that runs past 5 seconds stops with 400 `grep_timeout`; pick a simpler pattern. Lines past 2000 characters are cut, an answer stops at `limits.maxReadChars`, and gzipped logs read as text.
 
 ## Writing
 

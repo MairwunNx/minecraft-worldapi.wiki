@@ -17,6 +17,8 @@ Connect to `wss://<your-domain>/worldapi/api/v1/ws`, or `ws://localhost:8110/api
 
 The server answers with `hello` (the heartbeat interval, your permissions, and the topics you may use), `authenticated`, `subscribed`, then a `snapshot` of the current state for topics that have one, then `event` messages as things happen. `heartbeat` arrives every 20 seconds.
 
+One connection sends up to 30 messages at once and 120 a minute. Past that, the server answers `error` with `rate_limited` and drops the message, so subscribe to every topic you need in one message.
+
 ```json
 { "op": "event", "topic": "player.death", "event": {
     "type": "player.death", "at": "2026-10-11T15:46:27Z", "atMillis": 1791733587000,
