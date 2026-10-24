@@ -1,6 +1,6 @@
-Your plugin can share its data through WorldAPI without depending on it: no library to add, nothing of WorldAPI's on your classpath. Your plugin stays the source of truth. WorldAPI reads your resources when a client asks and keeps none of them; it records only the events you mark `recorded`, in the event history like its own.
+Your plugin can share its data through WorldAPI in two ways. The [expansion API](Expansions), a small Java library on Maven Central, is the easier one. This page describes the other, the bridge: no library to add, nothing of WorldAPI's on your classpath, only maps of plain Java values. Your plugin stays the source of truth. WorldAPI reads your resources when a client asks and keeps none of them; it records only the events you mark `recorded`, in the event history like its own.
 
-Clients then read it at `/api/v1/extensions` and subscribe to your topics. Mo’Bosses works this way.
+Clients read both alike at `/api/v1/extensions` and subscribe to the topics; the last section here shows how. Mo’Bosses uses the bridge.
 
 ## 1. Load after WorldAPI
 
@@ -89,4 +89,4 @@ Everything a plugin shares needs a token, unless the plugin marks it `public`. T
 - `GET /extensions/{namespace}/{path...}` reads one resource, like `/extensions/mobosses/players/Steve`, straight from the plugin.
 - Subscribe to `ext.mobosses.boss.killed` like any topic; `GET /events?type=ext.mobosses.boss.killed` returns the recorded ones.
 
-Next: [Java scripts](Java-scripts).
+Next: [Expansions](Expansions).

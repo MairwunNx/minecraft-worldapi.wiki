@@ -20,5 +20,6 @@ WorldAPI puts a Paper server on HTTP. One jar gives sites, bots, and AI agents a
   [Leaderboards](API-Leaderboards), [Events](API-Events), [Files](API-Files), [Access control](API-Access-control).
 - [WebSocket](WebSocket)—live topics, snapshots, and the protocol.
 - [Extensions](Extensions)—share your plugin's data through WorldAPI.
+- [Expansions](Expansions)—the expansion API, a small Java library for that.
 - [Java scripts](Java-scripts)—run Java on the server, for those you'd trust with SSH.
 - [Building from source](Building-from-source), [Architecture](Architecture), [Development](Development), [Releasing](Releasing).

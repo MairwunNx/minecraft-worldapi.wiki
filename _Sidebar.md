@@ -23,6 +23,7 @@
 - [Access control](API-Access-control)
 - [WebSocket](WebSocket)
 - [Extensions](Extensions)
+- [Expansions](Expansions)
 - [Java scripts](Java-scripts)
 
 **Developers**
