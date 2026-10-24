@@ -1,6 +1,6 @@
 The expansion API lets your plugin share its data through WorldAPI with a few typed classes. You list resources clients may read and the events you publish; WorldAPI serves them at `/api/v1/extensions/<id>/…`, streams the events on the [WebSocket](WebSocket), keeps the recorded ones in its history, and the [MCP server](MCP) reads them through its `list_extensions` and `read_extension` tools. Your plugin stays the source of truth: WorldAPI reads a resource when a client asks and stores none of it.
 
-The library is plain Java without dependencies, so it works from Java, Kotlin, or any JVM language, and the same expansion will run on the Fabric and NeoForge builds of WorldAPI once they arrive. Prefer it to the map-based [bridge](Extensions), which keeps working for plugins that want no library at all.
+The library is plain Java without dependencies, so it works from Java, Kotlin, or any JVM language, and the same expansion will run on the Fabric and NeoForge builds of WorldAPI once they arrive. It's the only way since WorldAPI 4.0.0, which removed the older map-based bridge in Bukkit's `ServicesManager`; [Extensions](Extensions) shows what clients read.
 
 ## 1. Add the library
 
@@ -154,7 +154,7 @@ A resource or a topic needs a token unless it's `publicly()`. Even then, the ser
 
 ## Rules WorldAPI checks
 
-- The id is 1 to 32 of `a-z 0-9 _ -`, and one plugin owns it: another plugin, through this API or the bridge, can't take it.
+- The id is 1 to 32 of `a-z 0-9 _ -`, and one plugin owns it: another plugin can't take it.
 - `requiresApi()` must be a version this WorldAPI supports: the same major, and a minor no higher than its own.
 - An event type appears once.
 

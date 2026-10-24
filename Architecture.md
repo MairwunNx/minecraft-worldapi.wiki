@@ -24,7 +24,7 @@ Packages stay the same in every module, so the paths below are packages under `c
 | `ws/` | The WebSocket hub: per-client outboxes; state topics coalesce, event topics drop the oldest |
 | `stats/` | Statistics from live players and the stats files, leaderboards, aggregates |
 | `store/` | Event history, sessions, audit log, experience: Exposed over HikariCP on SQLite, PostgreSQL, or MySQL/MariaDB. Writes queue on one thread; reads wait for the writes queued before them |
-| `extensions/` | Other plugins' data: the expansion API's host, which also finds expansions in `META-INF/services` (see [Expansions](Expansions)), and the bridge (see [Extensions](Extensions)) |
+| `extensions/` | Other plugins' data: the expansion API's host, which also finds expansions in `META-INF/services` (see [Expansions](Expansions)), and the namespaces clients read (see [Extensions](Extensions)) |
 | `plan/` | The section on Plan's pages; its classes load only when Plan is enabled |
 | `tokens/`, `command/` | Issued tokens (stored as SHA-256), the in-game menus, `/worldapi` |
 | `script/` | Java scripts: compiled by the bundled ECJ, loaded by a filtered class loader, checked against blocked calls |
@@ -36,7 +36,6 @@ Packages stay the same in every module, so the paths below are packages under `c
 - Visitors never get coordinates, inventories, addresses, or chat. A new topic or field declares its privacy, and `Visibility` strips it.
 - Vanished players look offline to every client without `players:moderate`.
 - One endpoint list feeds both the router and the OpenAPI document, and a test fails when the committed `docs/openapi.json` falls behind.
-- The extension bridge is a contract other plugins compile against without WorldAPI's classes: plain Java types in, maps out, and a version on every request.
 - The expansion API only grows within a major version: a new interface method comes with a default, and nothing changes meaning. Its classes ship in WorldAPI's jar unrelocated.
 
 ## Why the build looks this way
