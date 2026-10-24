@@ -1,5 +1,16 @@
 WorldAPI is a Kotlin plugin for Paper. A Ktor server answers HTTP and the WebSocket next to the game, and everything that touches Bukkit runs on the server thread.
 
+## The modules
+
+| Module | What it holds |
+|---|---|
+| `expansion/` | The [expansion API](Expansions), plain Java without dependencies, published to Maven Central |
+| `core/` | What doesn't touch Bukkit: the config, the store, the models, permissions, the rules of `/files`, the WebSocket protocol, the panel's accounts |
+| `paper/` | The plugin: everything that calls Bukkit or Paper, the routes, the listeners, the HTTP server and the WebSocket hub |
+| `modcore/`, `fabric/`, `neoforge/` | Frames for Fabric and NeoForge mods: they build, do nothing yet, and aren't published. `modcore` is what both mods will share, the game without a loader |
+
+Packages stay the same in every module, so the paths below are packages under `com.mairwunnx.worldapi`, in `core` or `paper`.
+
 ## The parts
 
 | Path | What it does |
@@ -13,7 +24,7 @@ WorldAPI is a Kotlin plugin for Paper. A Ktor server answers HTTP and the WebSoc
 | `ws/` | The WebSocket hub: per-client outboxes; state topics coalesce, event topics drop the oldest |
 | `stats/` | Statistics from live players and the stats files, leaderboards, aggregates |
 | `store/` | Event history, sessions, audit log, experience: Exposed over HikariCP on SQLite, PostgreSQL, or MySQL/MariaDB. Writes queue on one thread; reads wait for the writes queued before them |
-| `extensions/` | The bridge other plugins call (see [Extensions](Extensions)) |
+| `extensions/` | Other plugins' data: the expansion API's host, which also finds expansions in `META-INF/services` (see [Expansions](Expansions)), and the bridge (see [Extensions](Extensions)) |
 | `plan/` | The section on Plan's pages; its classes load only when Plan is enabled |
 | `tokens/`, `command/` | Issued tokens (stored as SHA-256), the in-game menus, `/worldapi` |
 | `script/` | Java scripts: compiled by the bundled ECJ, loaded by a filtered class loader, checked against blocked calls |
@@ -26,6 +37,7 @@ WorldAPI is a Kotlin plugin for Paper. A Ktor server answers HTTP and the WebSoc
 - Vanished players look offline to every client without `players:moderate`.
 - One endpoint list feeds both the router and the OpenAPI document, and a test fails when the committed `docs/openapi.json` falls behind.
 - The extension bridge is a contract other plugins compile against without WorldAPI's classes: plain Java types in, maps out, and a version on every request.
+- The expansion API only grows within a major version: a new interface method comes with a default, and nothing changes meaning. Its classes ship in WorldAPI's jar unrelocated.
 
 ## Why the build looks this way
 

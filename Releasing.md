@@ -23,3 +23,17 @@ The `changelog` input overrides the CHANGELOG.md section. Modrinth and Hangar ne
 Watch the run with `gh run watch`, then look at the GitHub release, the Modrinth versions, and the Hangar versions page. Never delete or re-tag a published release; finish a half-failed one by hand.
 
 The `moonlands` input, on by default, ships the release to Moonlands, my server, through its own workflow.
+
+## The mods
+
+`fabric/` and `neoforge/` are frames that don't do anything yet, so `worldapi.mods=false` in `gradle.properties` keeps them out of every release. Once they serve the API, it turns on, and the release ships `worldapi-paper-X.Y.Z.jar`, `worldapi-fabric-X.Y.Z.jar`, and `worldapi-neoforge-X.Y.Z.jar`, with Modrinth versions `X.Y.Z+paper`, `X.Y.Z+fabric`, and `X.Y.Z+neoforge`. Hangar stays Paper only.
+
+## The expansion API
+
+The [expansion API](Expansions) has its own version and its own workflow. Set `ExpansionApi.VERSION`, add a “## X.Y.Z” section to `expansion/CHANGELOG.md`, then:
+
+```sh
+gh workflow run expansion.yml -R MairwunNx/minecraft-worldapi -f version=X.Y.Z
+```
+
+It signs `com.mairwunnx:worldapi-expansion`, publishes it to Maven Central at once through the Central Portal, waits until it's there, and tags `expansion-vX.Y.Z`. A version goes to Central once and stays. When a WorldAPI release needs a new API, release the library first.

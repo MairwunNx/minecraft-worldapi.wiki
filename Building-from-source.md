@@ -13,7 +13,7 @@ You need JDK 25, which Gradle downloads when it's missing, and [Bun](https://bun
    ./gradlew build
    ```
 
-3. Take the jar from `build/libs/`.
+3. Take the jar from `paper/build/libs/`.
 
 `./gradlew build -PskipPanel` builds without the panel, for when Bun isn't around; `/admin` then says the panel is missing.
 

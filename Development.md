@@ -3,7 +3,8 @@ How WorldAPI is made and checked.
 ## Stack
 
 - Kotlin and Gradle Kotlin DSL
-- Paper API 26.3
+- Paper API 26.3, and NeoForm, Fabric Loom, and ModDevGradle for the mods' frames
+- The expansion API in plain Java, with JUnit
 - Ktor with the CIO engine for REST and the WebSocket
 - kotlinx-serialization, with kaml for the config
 - Exposed and HikariCP for the database
@@ -12,7 +13,7 @@ How WorldAPI is made and checked.
 
 ## Tests
 
-`./gradlew build` runs them. There is no MockBukkit for Paper 26.3, so tests use small fakes in `src/test`.
+`./gradlew build` runs them in every module. There is no MockBukkit for Paper 26.3, so tests that need Bukkit's types use small fakes in `paper/src/test`; the rest live in `core/src/test` and `expansion/src/test`.
 
 `WORLDAPI_TEST_DATABASES=postgresql://u:p@host:port/db,mysql://...` runs the store tests against real database servers.
 
@@ -27,11 +28,13 @@ Add fields; don't rename or remove them. Sites, the MCP server, and the exporter
 
 ## On a real server
 
-`.claude/scripts/paper_smoke.py` starts a local Paper with the jar and fails on any error about the plugin:
+`.claude/scripts/paper_smoke.py` starts a local Paper with the jar and fails on any error about the plugin. `./gradlew :paper:smokeJar` builds a small expansion plugin for it to load next to WorldAPI:
 
 ```sh
-python3 -I .claude/scripts/paper_smoke.py --game 26.3 --plugin build/libs/worldapi-dev.jar \
-  --modrinth plan --expect "Listening on .* endpoints" --expect "Registered extension: WorldAPI"
+./gradlew :paper:smokeJar
+python3 -I .claude/scripts/paper_smoke.py --game 26.3 --plugin paper/build/libs/worldapi-dev.jar \
+  --plugin paper/build/libs/worldapi-smoke.jar --modrinth plan --expect "Listening on .* endpoints" \
+  --expect "Registered extension: WorldAPI" --expect "shares smoke_code: 1 resources, 1 topics" --expect "Published ping: true"
 ```
 
 To call endpoints by hand, run the Docker Compose snippet from [Installation](Installation) with the jar in `plugins/`, and `curl` it with the admin token from its `config.yml`.
