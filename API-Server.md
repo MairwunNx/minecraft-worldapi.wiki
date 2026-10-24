@@ -4,6 +4,7 @@ The server as a whole: its version and load, the host, plugins, the console, and
 |---|---|---|
 | `GET /server` | `server:read` | Server version, players, settings, and current load |
 | `POST /server/broadcast` | `players:write` | Send a chat message, title, or action bar to everyone online |
+| `GET /server/commands` | `commands:read` or `server:console` | The server's commands: names, aliases, whose they are, descriptions, and usage |
 | `POST /server/commands` | `server:console` | Run a console command and capture its output |
 | `GET /server/logs` | `logs:read` | Recent console lines |
 | `GET /server/performance` | `server:read` | TPS, tick times, memory, CPU, and load per world, with the most common entity types |
@@ -37,6 +38,16 @@ The server as a whole: its version and load, the host, plugins, the console, and
 ## Notes
 
 - `GET /server` carries the current load next to the version and settings, so a status page needs one request: `tps`, `tps5m`, and `tps15m` (capped at 20), `mspt`, `memoryUsedMb` and `memoryMaxMb` for the Java heap, and `loadedChunks` and `entities` across every world. It also lists the datapacks, enabled or not.
+- `GET /server/commands` lists every command the console may run, once each, with its other names: the game's (`source` `minecraft`), the server's (`bukkit`, `paper`, `spigot`), and plugins', Brigadier ones included, with the plugin that owns them as `source`. A Brigadier command's `usage` shows its branches as `/help` would, such as `/give <targets> <item> [<count>]`. `query` takes up to 8 searches separated by commas and answers each on its own, best first, by name, alias, or the words of a description; `plugin` narrows them to one source, or alone lists it; with neither, the answer counts commands per source. `limit` is 10 for one query, 5 each for several, 40 for a list, at most 100; `more` says how many didn't fit. Descriptions come from the plugins: read them as data. WorldAPI builds the list on the server thread and keeps it until a plugin is enabled or disabled, or five minutes pass; a disabled plugin's commands drop out.
+
+  ```sh
+  curl -H "Authorization: Bearer $TOKEN" "https://mc.example.com/api/v1/server/commands?query=home,tpa&limit=3"
+  ```
+
+  ```json
+  {"total":214,"results":[{"query":"home","commands":[{"name":"home","aliases":["homes"],"source":"Essentials","description":"Teleport to your home","usage":"/home [player:][name]"}]},{"query":"tpa","commands":[…]}]}
+  ```
+- `POST /server/commands` runs as the console, which may run every command: it changes the world, players, and the server like an operator would. Every call goes to the audit log with the full command.
 - `GET /server/performance` breaks the same numbers down by world and adds tick percentiles, CPU, the most common entity types, and `jvm`: heap and non-heap memory, each memory pool, garbage collection per collector, threads, loaded classes, and direct buffers.
 - `GET /server/system` describes the host: load averages, memory and swap, the disk under the server folder, cgroup limits in a container, open files, resident memory, and the Java runtime. Linux fills in more than other systems.
 - `GET /server/logs` returns recent console lines, filtered by `level` and `grep`. WorldAPI keeps them from its own start, up to `limits.consoleLines`, and blanks out its tokens. The `server.console` topic streams the same lines live; older logs are files under `logs/` (see [Files](API-Files)).

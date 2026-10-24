@@ -30,7 +30,7 @@ A token or an account lists permissions and groups. Four groups come ready; chan
 | Group | Gets |
 |---|---|
 | `viewer` | Everything a site or a curious agent reads: the server, worlds, players with their places and inventories, events, chat |
-| `moderator` | `viewer`, plus the console log, player changes, kicks, bans, the whitelist, and operators |
+| `moderator` | `viewer`, plus the console log, the command catalog, player changes, kicks, bans, the whitelist, and operators |
 | `admin` | Everything but writing files and Java scripts |
 | `owner` | Everything |
 
@@ -48,7 +48,8 @@ A token or an account lists permissions and groups. Four groups come ready; chan
 | `world:write` | Time, weather, rules, the border, blocks, containers, entities, explosions, lightning, sounds, particles |
 | `players:write` | Teleports, messages, player state, inventories, effects, advancements |
 | `players:moderate` | Kicks, bans, the whitelist, operators, vanished players, and IP addresses |
-| `server:console` | Console commands |
+| `server:console` | Console commands, and the command catalog |
+| `commands:read` | The command catalog: every command with its plugin, description, and usage, without running any |
 | `server:control` | Saving, restarting, stopping, and world seeds |
 | `files:read` | Server and plugin configs |
 | `files:write` | Changing them. Only `owner` has it unless you add it to a group |
@@ -56,6 +57,8 @@ A token or an account lists permissions and groups. Four groups come ready; chan
 | `code` | Java scripts. Only `owner` has it |
 
 Nobody hands out more than they have: an `admin` can't make an `owner` token. `GET /api/v1/auth/me` tells a client what its token comes to.
+
+`commands:read` came in 4.1.0. A config that lists its own groups gets it only where you add it; the default `moderator`, `admin`, and `owner` have it, `viewer` and anonymous visitors don't. A monitoring token built on `viewer` stays as it was.
 
 Tokens from 2.x keep working: `read` means `viewer`, `write:world` and `write:players` mean `world:write` and `players:write`, and `admin` is the group.
 

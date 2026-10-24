@@ -1,4 +1,4 @@
-WorldAPI serves a panel at `/admin`, next to the API. It shows the load live, streams the console with a command line, follows and writes to chat, and lets you look through worlds, players, files, and plugins, and manage tokens, accounts, groups, and the audit log. Each account sees only what its groups allow.
+WorldAPI serves a panel at `/admin`, next to the API. It shows the load live, streams the console with a command line that suggests the server's commands as you type and shows the usage of the one you picked, follows and writes to chat, and lets you look through worlds, players, files, and plugins (with what each shares through the expansion API and how many commands it has), and manage tokens, accounts, groups, and the audit log. Each account sees only what its groups allow.
 
 ## Where to open it
 

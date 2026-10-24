@@ -26,6 +26,7 @@ Packages stay the same in every module, so the paths below are packages under `c
 | `store/` | Event history, sessions, audit log, experience: Exposed over HikariCP on SQLite, PostgreSQL, or MySQL/MariaDB. Writes queue on one thread; reads wait for the writes queued before them |
 | `extensions/` | Other plugins' data: the expansion API's host, which also finds expansions in `META-INF/services` (see [Expansions](Expansions)), and the namespaces clients read (see [Extensions](Extensions)) |
 | `plan/` | The section on Plan's pages; its classes load only when Plan is enabled |
+| `commands/` | The command catalog behind `GET /server/commands`: `CommandCatalog` in `core` searches and caches commands without game imports, and `PaperCommands` reads them from Paper's command map, Brigadier wrappers included |
 | `tokens/`, `command/` | Issued tokens (stored as SHA-256), the in-game menus, `/worldapi` |
 | `script/` | Java scripts: compiled by the bundled ECJ, loaded by a filtered class loader, checked against blocked calls |
 | `admin/` | The admin panel: a React app built with Bun into the jar, served at `/admin`, with its sign-in and accounts in `admin/*.kt` |
