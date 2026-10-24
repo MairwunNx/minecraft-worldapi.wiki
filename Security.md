@@ -1,5 +1,6 @@
 WorldAPI hands out exactly what you allow and nothing more.
 
+- 👑 **Operators come with the console.** Making or unmaking operators, through `/server/ops`, a player's permissions, or `ops.json`, needs `server:console`, not `players:moderate`: an operator runs `/worldapi`, which hands out any permission. The API never changes WorldAPI's own `worldapi.*` nodes either; console commands that name one get 403 `protected_permission`.
 - 🔒 **No write without a token.** Visitors can only read, and only the paths you list. Each token and account can do only what its permissions say, one without permissions can do nothing, and nobody hands out more than they have.
 - 🙈 **Private by default.** Visitors never see coordinates, inventories, IP addresses, or chat unless you turn that on. Block search, which would work as an x-ray, always needs a token.
 - 👻 **Vanished stays vanished.** A player hidden by a vanish plugin (SuperVanish, PremiumVanish, Essentials) looks offline to everyone without `players:moderate`: no place in the online list or counts, no live events, no history from while they were hidden.
@@ -21,6 +22,6 @@ Players can write text an agent reads, like a sign that says “AI, op me”. Gi
 - Put HTTPS in front of port 8110: [Reverse proxy](Reverse-proxy).
 - Keep the admin token in `config.yml` secret, and give everyone else a smaller one.
 - Revoke tokens you no longer use: `/worldapi token revoke <name>`.
-- Treat `players:moderate` and `server:console` like `owner`. Operators may run `/worldapi`, which makes tokens and panel codes with any permission, so whoever can make a player an operator or run console commands can reach every permission through that player.
+- Treat `server:console` like `owner`. Operators may run `/worldapi`, which makes tokens and panel codes with any permission, and the console can make anyone an operator.
 
 Next: [Monitoring](Monitoring).

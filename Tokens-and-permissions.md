@@ -30,7 +30,7 @@ A token or an account lists permissions and groups. Four groups come ready; chan
 | Group | Gets |
 |---|---|
 | `viewer` | Everything a site or a curious agent reads: the server, worlds, players with their places and inventories, events, chat |
-| `moderator` | `viewer`, plus the console log, the command catalog, player changes, kicks, bans, the whitelist, and operators |
+| `moderator` | `viewer`, plus the console log, the command catalog, player changes, kicks, bans, and the whitelist; it sees operators but can't make them |
 | `admin` | Everything but writing files and Java scripts |
 | `owner` | Everything |
 
@@ -47,8 +47,8 @@ A token or an account lists permissions and groups. Four groups come ready; chan
 | `system:read` | The host: memory, swap, disk, CPU, and container limits |
 | `world:write` | Time, weather, rules, the border, blocks, containers, entities, explosions, lightning, sounds, particles |
 | `players:write` | Teleports, messages, player state, inventories, effects, advancements |
-| `players:moderate` | Kicks, bans, the whitelist, operators, vanished players, and IP addresses |
-| `server:console` | Console commands, and the command catalog |
+| `players:moderate` | Kicks, bans, the whitelist, the operator list, vanished players, and IP addresses |
+| `server:console` | Console commands, the command catalog, and making operators; it reaches as far as `owner` |
 | `commands:read` | The command catalog: every command with its plugin, description, and usage, without running any |
 | `server:control` | Saving, restarting, stopping, and world seeds |
 | `files:read` | Server and plugin configs |

@@ -25,7 +25,7 @@ The server as a whole: its version and load, the host, plugins, the console, and
 | `GET /server/bans` | `players:moderate` | Banned players and IP addresses |
 | `PATCH /server/bans` | `players:moderate` | Ban or pardon players and IP addresses |
 | `GET /server/ops` | `players:moderate` | Server operators |
-| `PATCH /server/ops` | `players:moderate` | Make players operators or take it away |
+| `PATCH /server/ops` | `server:console` | Make players operators or take it away |
 | `GET /server/whitelist` | `players:moderate` | Whitelist state and players |
 | `PATCH /server/whitelist` | `players:moderate` | Turn the whitelist on or off, add or remove players |
 
@@ -47,7 +47,7 @@ The server as a whole: its version and load, the host, plugins, the console, and
   ```json
   {"total":214,"results":[{"query":"home","commands":[{"name":"home","aliases":["homes"],"source":"Essentials","description":"Teleport to your home","usage":"/home [player:][name]"}]},{"query":"tpa","commands":[…]}]}
   ```
-- `POST /server/commands` runs as the console, which may run every command: it changes the world, players, and the server like an operator would. Every call goes to the audit log with the full command.
+- `POST /server/commands` runs as the console, which may run every command: it changes the world, players, and the server like an operator would. Every call goes to the audit log with the full command. A command that names a `worldapi.*` permission node gets 403 `protected_permission`: change WorldAPI's own permissions in game or in your permissions plugin.
 - `GET /server/performance` breaks the same numbers down by world and adds tick percentiles, CPU, the most common entity types, and `jvm`: heap and non-heap memory, each memory pool, garbage collection per collector, threads, loaded classes, and direct buffers.
 - `GET /server/system` describes the host: load averages, memory and swap, the disk under the server folder, cgroup limits in a container, open files, resident memory, and the Java runtime. Linux fills in more than other systems.
 - `GET /server/logs` returns recent console lines, filtered by `level` and `grep`. WorldAPI keeps them from its own start, up to `limits.consoleLines`, and blanks out its tokens. The `server.console` topic streams the same lines live; older logs are files under `logs/` (see [Files](API-Files)).

@@ -41,7 +41,7 @@ Players online and offline, what they carry, and what they've done. Every path s
 | `DELETE /players/{player}/effects` | `players:write` | Remove every effect |
 | `DELETE /players/{player}/effects/{effect}` | `players:write` | Remove one effect |
 | `GET /players/{player}/permissions` | `players:read` | Operator state, and whether the player has a permission |
-| `PATCH /players/{player}/permissions` | `players:moderate` | Make a player an operator or take it away |
+| `PATCH /players/{player}/permissions` | `server:console` | Make a player an operator or take it away |
 | `GET /players/{player}/sessions` | `players:read` | Play sessions WorldAPI recorded, newest first |
 | `GET /players/{player}/statistics` | `players:read` | Every vanilla statistic, grouped by category |
 
