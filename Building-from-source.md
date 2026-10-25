@@ -13,7 +13,7 @@ You need JDK 25, which Gradle downloads when it's missing, and [Bun](https://bun
    ./gradlew build
    ```
 
-3. Take the jar from `paper/build/libs/`.
+3. Take the jars: `paper/build/libs/worldapi-paper-dev.jar`, `fabric/build/libs/worldapi-fabric-dev.jar`, and `neoforge/build/libs/worldapi-neoforge-dev.jar`.
 
 `./gradlew build -PskipPanel` builds without the panel, for when Bun isn't around; `/admin` then says the panel is missing.
 

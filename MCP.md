@@ -14,6 +14,8 @@
 
 3. Ask something.
 
+In singleplayer, leave out `WORLDAPI_URL` and `WORLDAPI_TOKEN`: minecraft-mcp finds the open world by itself. [Singleplayer](Singleplayer) walks through it.
+
 The agent sees only the tools its token allows: 17 that look for `viewer`, 46 for `owner`. With `commands:read` or `server:console` it finds the server's commands, plugins' too, through `search_commands` before it runs them with `run_command`.
 
 minecraft-mcp's README has the setup for Claude Desktop, Cursor, VS Code, and other clients, and which group fits which job.

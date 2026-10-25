@@ -1,5 +1,7 @@
 With `scripts.enabled: true`, a token with the `code` permission can send Java to the server. WorldAPI compiles it with the Eclipse compiler bundled in the jar, so a JRE is enough, and loads it in its own class loader.
 
+Scripts run on Paper only: their API is Bukkit's. On Fabric and NeoForge every `/scripts` endpoint answers 501 `not_supported`, and `GET /server`'s `platform` tells clients beforehand.
+
 Only `owner` has `code`. Give it only to people you'd trust with SSH.
 
 | Endpoint | Permission | What it does |

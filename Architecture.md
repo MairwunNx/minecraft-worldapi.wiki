@@ -1,15 +1,22 @@
-WorldAPI is a Kotlin plugin for Paper. A Ktor server answers HTTP and the WebSocket next to the game, and everything that touches Bukkit runs on the server thread.
+WorldAPI is a Kotlin plugin for Paper and a mod for Fabric and NeoForge. A Ktor server answers HTTP and the WebSocket next to the game, and everything that touches the game runs on the server thread.
 
 ## The modules
 
 | Module | What it holds |
 |---|---|
 | `expansion/` | The [expansion API](Expansions), plain Java without dependencies, published to Maven Central |
-| `core/` | What doesn't touch Bukkit: the config, the store, the models, permissions, the rules of `/files`, the WebSocket protocol, the panel's accounts |
-| `paper/` | The plugin: everything that calls Bukkit or Paper, the routes, the listeners, the HTTP server and the WebSocket hub |
-| `modcore/`, `fabric/`, `neoforge/` | Frames for Fabric and NeoForge mods: they build, do nothing yet, and aren't published. `modcore` is what both mods will share, the game without a loader |
+| `core/` | What doesn't touch the game: `WorldApi`, abstract, with what each platform fills in; the HTTP server, the endpoint DSL, the WebSocket hub, the config, the store, the models, permissions, `/files`, events and `Visibility`, the panel, and the routes that never touch the world |
+| `paper/` | The plugin: `PaperApi`, the routes that call Bukkit or Paper, the listeners, scripts, Plan, the token menu |
+| `modcore/` | Both mods' game side, compiled against NeoForm: `ModApi`, `Runtime` (one per server the game runs), the same world routes against the game's own classes, the hooks and mixins that feed events, `/worldapi`, and the discovery file for singleplayer |
+| `fabric/`, `neoforge/` | Thin adapters: the entry, the loader's events, the mod list, permissions, and the config folder |
 
-Packages stay the same in every module, so the paths below are packages under `com.mairwunnx.worldapi`, in `core` or `paper`.
+Packages stay the same in every module, so the paths below are packages under `com.mairwunnx.worldapi`, in `core` or `paper`; `modcore` mirrors `paper`'s routes in the same packages.
+
+A route that touches the world has one declaration per platform. `ParityTest` builds the OpenAPI document from the mods' routes and fails on any difference from Paper's `docs/openapi.json`: the same paths, permissions, parameters, and schemas.
+
+## On the mods
+
+The game runs a server for every dedicated server and for every singleplayer world you open, and stops it when you leave. `Runtime` builds WorldAPI when that server starts and closes all of it when it stops: the HTTP server, the WebSocket hub, the store, and the expansions' binding. A singleplayer world binds `127.0.0.1` on the first free port from 8110 to 8119, keeps its data in the save's `worldapi/` folder, and writes `~/.worldapi/local/<port>.json` for local clients. Over loopback, the HTTP server answers only requests whose `Host` and a browser's `Origin` name the loopback, against DNS rebinding.
 
 ## The parts
 
@@ -41,7 +48,8 @@ Packages stay the same in every module, so the paths below are packages under `c
 
 ## Why the build looks this way
 
-- `paper-plugin.yml`, because WorldAPI is Paper-only and gets an isolated class loader and Brigadier commands.
+- `paper-plugin.yml`, because the Paper jar gets an isolated class loader and Brigadier commands.
+- The mods carry Kotlin and every library shaded and relocated, so they need no Kotlin mod; SQLite comes nested, since the game has no driver.
 - Dependencies are shaded and relocated under `com.mairwunnx.worldapi.libs`, so the jar works offline and can't clash with FAWE, BlueMap, Plan, or TAB.
 - ECJ stays unrelocated, because it finds its message bundles by package name.
 - The SQLite driver comes from Paper; the PostgreSQL and MariaDB drivers are named through class references, so the relocation holds.

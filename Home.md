@@ -1,8 +1,9 @@
-WorldAPI puts a Paper server on HTTP. One jar gives sites, bots, and AI agents a REST API and a live WebSocket feed of the world, the players, and their statistics, plus an admin panel in the browser. This wiki is the manual: start at the top of your list and follow the “Next” links.
+WorldAPI puts a Minecraft server on HTTP, on Paper, Fabric, or NeoForge, and the world you play alone too. One jar gives sites, bots, and AI agents a REST API and a live WebSocket feed of the world, the players, and their statistics, plus an admin panel in the browser. This wiki is the manual: start at the top of your list and follow the “Next” links.
 
 ## For players and server owners
 
 1. [Installation](Installation)—put the jar on your server.
+   Playing alone? [Singleplayer](Singleplayer) connects an AI agent to your world in two minutes.
 2. [First steps](First-steps)—your first request, your first token, and the admin panel.
 3. [Tokens and permissions](Tokens-and-permissions)—who may read and change what.
 4. [Admin panel](Admin-panel)—accounts, invites, and forgotten passwords.

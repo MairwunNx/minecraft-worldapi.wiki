@@ -162,6 +162,6 @@ WorldAPI refuses a broken expansion with a line in its log, and your plugin keep
 
 ## Fabric and NeoForge
 
-The API doesn't depend on Bukkit, Fabric, or NeoForge, so one expansion class will serve every platform. WorldAPI runs on Paper today; its mods will find expansions the same way, through `META-INF/services` or `WorldApiExpansions.register`.
+The API doesn't depend on Bukkit, Fabric, or NeoForge, so one expansion class serves every platform. WorldAPI's mods find expansions the same way, through `META-INF/services` in any mod's jar or `WorldApiExpansions.register`. Depend on `com.mairwunnx:worldapi-expansion` with `compileOnly` (Loom's `modCompileOnly` isn't needed: it's plain Java), and add WorldAPI to your mod's optional dependencies so it loads first. In singleplayer, WorldAPI starts with each world you open and stops when you leave. A `register`ed expansion stays registered in between and reaches every next world; `publish` returns `false` while no world is open, and `available()` says whether one is.
 
 Next: [Java scripts](Java-scripts).

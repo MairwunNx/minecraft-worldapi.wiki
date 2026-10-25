@@ -3,7 +3,7 @@ How WorldAPI is made and checked.
 ## Stack
 
 - Kotlin and Gradle Kotlin DSL
-- Paper API 26.3, and NeoForm, Fabric Loom, and ModDevGradle for the mods' frames
+- Paper API 26.3, and NeoForm, Fabric Loom, and ModDevGradle for the mods, with Mixin where the loaders have no event
 - The expansion API in plain Java, with JUnit
 - Ktor with the CIO engine for REST and the WebSocket
 - kotlinx-serialization, with kaml for the config
@@ -15,12 +15,18 @@ How WorldAPI is made and checked.
 
 `./gradlew build` runs them in every module. There is no MockBukkit for Paper 26.3, so tests that need Bukkit's types use small fakes in `paper/src/test`; the rest live in `core/src/test` and `expansion/src/test`.
 
+The mods have more:
+
+- `ParityTest` in `modcore/src/test` checks that the mods serve the same API as Paper.
+- Game tests in `modcore/src/gametest` call WorldAPI over real HTTP on a real server of each loader: worlds by both platforms' names, blocks, players, inventories, entities, events, commands, expansions from another mod, and what anonymous clients may see. `./gradlew build` runs them on Fabric and NeoForge.
+- The singleplayer client tests open a game window, enter a world, check that WorldAPI answers on `127.0.0.1`, leave, check that the port is free, and enter a second world with data of its own: `./gradlew :fabric:runClientGameTest :neoforge:runClientGameTest`.
+
 `WORLDAPI_TEST_DATABASES=postgresql://u:p@host:port/db,mysql://...` runs the store tests against real database servers.
 
 ## Changing an endpoint
 
 1. Change the route and its data classes.
-2. Run `WORLDAPI_UPDATE_OPENAPI=1 ./gradlew test`. It rewrites `docs/openapi.json`; a stale document fails the tests.
+2. Run `WORLDAPI_UPDATE_OPENAPI=1 ./gradlew test`. It rewrites `docs/openapi.json`; a stale document fails the tests, and so does a mod route that differs from Paper's.
 3. In [minecraft-mcp](https://github.com/MairwunNx/minecraft-mcp), run `npm run generate` and fix what the typecheck flags.
 4. Describe it on the matching page of this wiki.
 
@@ -32,9 +38,16 @@ Add fields; don't rename or remove them. Sites, the MCP server, and the exporter
 
 ```sh
 ./gradlew :paper:smokeJar
-python3 -I .claude/scripts/paper_smoke.py --game 26.3 --plugin paper/build/libs/worldapi-dev.jar \
+python3 -I .claude/scripts/paper_smoke.py --game 26.3 --plugin paper/build/libs/worldapi-paper-dev.jar \
   --plugin paper/build/libs/worldapi-smoke.jar --modrinth plan --expect "Listening on .* endpoints" \
   --expect "Registered extension: WorldAPI" --expect "shares smoke_code: 1 resources, 1 topics" --expect "Published ping: true"
+```
+
+`fabric_smoke.py` and `neoforge_smoke.py` do the same for a dedicated Fabric or NeoForge server:
+
+```sh
+python3 -I .claude/scripts/fabric_smoke.py --game 26.3 --mod fabric/build/libs/worldapi-fabric-dev.jar --modrinth fabric-api --expect "Listening on .* endpoints"
+python3 -I .claude/scripts/neoforge_smoke.py --game 26.3 --mod neoforge/build/libs/worldapi-neoforge-dev.jar --expect "Listening on .* endpoints"
 ```
 
 To call endpoints by hand, run the Docker Compose snippet from [Installation](Installation) with the jar in `plugins/`, and `curl` it with the admin token from its `config.yml`.

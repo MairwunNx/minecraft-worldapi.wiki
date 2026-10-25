@@ -20,7 +20,7 @@ Your server documents itself: `/api/v1/docs` shows every endpoint with every fie
 ## Conventions
 
 - JSON in camelCase. Times are ISO-8601; where ticks matter, they come along (`dayTime`, `fullTime`, `durationTicks`).
-- Players go by UUID or name; worlds by folder name (`world_nether`) or key (`minecraft:the_nether`).
+- Players go by UUID or name; worlds by name (`world_nether` on Paper, `the_nether` on Fabric and NeoForge), by the other platform's name, or by key (`minecraft:the_nether`).
 - GET reads, POST creates or runs an action, PATCH changes properties, PUT sets a block or writes a file, DELETE removes.
 - Lists page with `limit` and `cursor`: pass the `nextCursor` of one page to get the next. Lists with a `total` answer `limit=0` with the total alone, for a quick count.
 - Write bodies are strict: an unknown field is a `400`, not a silent no-op. Only the fields you send change.

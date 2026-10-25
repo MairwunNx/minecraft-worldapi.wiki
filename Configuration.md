@@ -1,4 +1,4 @@
-Everything lives in `plugins/WorldAPI/config.yml`, with a comment on every setting. `/worldapi reload` applies it without a restart.
+Everything lives in `plugins/WorldAPI/config.yml` on Paper, and `config/worldapi/config.yml` on Fabric and NeoForge, with a comment on every setting. `/worldapi reload` applies it without a restart.
 
 A misspelled key is an error rather than a silent default. A failed reload keeps the old config and says why. A change under `http` or `cors` restarts the HTTP server, which drops open WebSocket connections; clients reconnect.
 
@@ -43,7 +43,7 @@ auth:
 
 ## Database
 
-WorldAPI keeps the event history, play sessions, the audit log, experience totals, and panel accounts in a database. By default that's SQLite in `plugins/WorldAPI/worldapi.db`, which needs no setup.
+WorldAPI keeps the event history, play sessions, the audit log, experience totals, and panel accounts in a database. By default that's SQLite in `plugins/WorldAPI/worldapi.db` (`world/worldapi/worldapi.db` on a mod server), which needs no setup. A singleplayer world always uses SQLite in its own save, `saves/<world>/worldapi/`, whatever this section says.
 
 To use PostgreSQL, MySQL, or MariaDB:
 

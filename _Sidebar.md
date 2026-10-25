@@ -2,6 +2,7 @@
 
 **Server owners**
 - [Installation](Installation)
+- [Singleplayer](Singleplayer)
 - [First steps](First-steps)
 - [Tokens and permissions](Tokens-and-permissions)
 - [Admin panel](Admin-panel)
