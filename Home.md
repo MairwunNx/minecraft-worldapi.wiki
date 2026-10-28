@@ -6,13 +6,14 @@ WorldAPI puts a Minecraft server on HTTP, on Paper, Fabric, or NeoForge, and the
    Playing alone? [Singleplayer](Singleplayer) connects an AI agent to your world in two minutes.
 2. [First steps](First-steps)—your first request, your first token, and the admin panel.
 3. [Tokens and permissions](Tokens-and-permissions)—who may read and change what.
-4. [Admin panel](Admin-panel)—accounts, invites, and forgotten passwords.
-5. [Configuration](Configuration)—every section of `config.yml`, and your own database.
-6. [Reverse proxy](Reverse-proxy)—HTTPS with Caddy or nginx, before you open it to the internet.
-7. [Security](Security)—what WorldAPI guards, and what stays up to you.
-8. [Monitoring](Monitoring)—Prometheus, Grafana, and Plan.
-9. [MCP](MCP)—ask an AI client about your server.
-10. [FAQ](FAQ)—short answers and known limits.
+4. [Admin panel](Admin-panel)—accounts, invites, forgotten passwords, webhooks, and MCP connections.
+5. [Webhooks](Webhooks)—joins, deaths, and raids in Discord, Telegram, Slack, Teams, or Google Chat.
+6. [Configuration](Configuration)—every section of `config.yml`, and your own database.
+7. [Reverse proxy](Reverse-proxy)—HTTPS with Caddy or nginx, before you open it to the internet.
+8. [Security](Security)—what WorldAPI guards, and what stays up to you.
+9. [Monitoring](Monitoring)—Prometheus, Grafana, and Plan.
+10. [MCP](MCP)—connect an AI client to your server in one click.
+11. [FAQ](FAQ)—short answers and known limits.
 
 ## For developers
 

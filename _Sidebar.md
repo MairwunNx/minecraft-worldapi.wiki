@@ -6,6 +6,7 @@
 - [First steps](First-steps)
 - [Tokens and permissions](Tokens-and-permissions)
 - [Admin panel](Admin-panel)
+- [Webhooks](Webhooks)
 - [Configuration](Configuration)
 - [Reverse proxy](Reverse-proxy)
 - [Security](Security)
