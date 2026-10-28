@@ -6,13 +6,13 @@ Your server documents itself: `/api/v1/docs` shows every endpoint with every fie
 
 | Page | What it covers |
 |---|---|
-| [Server](API-Server) | The server, its load, the host, plugins, console commands, broadcasts, saves, restarts, the whitelist, operators, bans, and recipes |
-| [Worlds and blocks](API-Worlds-and-blocks) | Worlds, game rules, the border, locate, blocks, chunks, containers, entities, and world effects |
+| [Server](API-Server) | The server, its load, the host, plugins, console commands, broadcasts, saves, restarts, the whitelist, operators, bans, recipes, and the game's registries |
+| [Worlds and blocks](API-Worlds-and-blocks) | Worlds, game rules, the border, locate, blocks one by one or a whole area, chunks, containers, entities, world effects, and undo |
 | [Players](API-Players) | Profiles, inventories, ender chests, effects, statistics, advancements, sessions, and moderation |
 | [Leaderboards](API-Leaderboards) | Presets, any vanilla statistic, and everyone's totals |
-| [Events](API-Events) | The event history |
+| [Events](API-Events) | The event history and its search |
 | [Files](API-Files) | Server and plugin configs and logs |
-| [Access control](API-Access-control) | Tokens, groups, panel accounts, sign-in, and the audit log |
+| [Access control](API-Access-control) | Tokens, MCP connections, webhooks, groups, panel accounts, sign-in, and the audit log |
 | [WebSocket](WebSocket) | The live feed |
 | [Extensions](Extensions) | Other plugins' data |
 | [Java scripts](Java-scripts) | Running Java on the server |

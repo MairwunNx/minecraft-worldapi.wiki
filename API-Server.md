@@ -29,11 +29,13 @@ The server as a whole: its version and load, the host, plugins, the console, and
 | `GET /server/whitelist` | `players:moderate` | Whitelist state and players |
 | `PATCH /server/whitelist` | `players:moderate` | Turn the whitelist on or off, add or remove players |
 
-## Recipes
+## Recipes and registries
 
 | Endpoint | Permission | What it does |
 |---|---|---|
 | `GET /recipes` | `server:read` | Recipes that make an item, or use it |
+| `GET /registries` | `server:read` | The game's registries: items, blocks, entities, effects, and more, with how many keys each holds |
+| `GET /registries/{registry}` | `server:read` | Keys in one registry, such as every item or every biome |
 
 ## Notes
 
@@ -53,6 +55,11 @@ The server as a whole: its version and load, the host, plugins, the console, and
 - `GET /server/plugins` lists the mods on Fabric and NeoForge, without the game and the loader themselves.
 - `GET /server/logs` returns recent console lines, filtered by `level` and `grep`. WorldAPI keeps them from its own start, up to `limits.consoleLines`, and blanks out its tokens. The `server.console` topic streams the same lines live; older logs are files under `logs/` (see [Files](API-Files)).
 - `POST /server/restart` counts down in chat, saves every world and player, and stops the server; `DELETE` calls it off. Something must start the server again: Docker's restart policy, or a start script that loops. `POST /server/stop` does the same with “stops” in the warnings. A singleplayer world answers both with 409 `not_on_integrated`: you leave it in game.
+- `GET /registries` lists thirteen registries by their vanilla names, with how many keys each holds: `item`, `block`, `entity_type`, `mob_effect`, `enchantment`, `potion`, `biome`, `structure`, `sound_event`, `particle_type`, `villager_profession`, `attribute`, and `damage_type`. `GET /registries/{registry}` pages through one, sorted; mods and data packs add their own keys, and another name gets 404 `registry_not_found`. `search` takes words, so `search=oak log` finds `minecraft:oak_log` and `minecraft:stripped_oak_log`. A client checks an id here before it sends one.
+
+  ```sh
+  curl -H "Authorization: Bearer $TOKEN" "https://mc.example.com/api/v1/registries/item?search=oak%20log"
+  ```
 - The whitelist, operators, and bans go through the server, so it saves `whitelist.json`, `ops.json`, and the ban lists in its own format.
 
 Next: [Worlds and blocks](API-Worlds-and-blocks).
