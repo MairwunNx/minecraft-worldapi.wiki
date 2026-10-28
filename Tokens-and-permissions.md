@@ -70,7 +70,7 @@ Nobody hands out more than they have: an `admin` can't make an `owner` token. `G
 
 `commands:read` came in 4.1.0. A config that lists its own groups gets it only where you add it; the default `moderator`, `admin`, and `owner` have it, `viewer` and anonymous visitors don't. A monitoring token built on `viewer` stays as it was.
 
-`webhooks:manage` came in 4.3.0 the same way. If your config lists its own groups, add `"webhooks:manage"` where you want it, to `admin` and `owner` as the default does. The default lines read:
+`webhooks:manage` came in 4.3.0. WorldAPI gives it to `admin` and `owner` on its own while they list exactly what 4.2 shipped; your config.yml stays as it is. If you changed either group, add `"webhooks:manage"` yourself. The default lines read:
 
 ```yaml
 auth:
