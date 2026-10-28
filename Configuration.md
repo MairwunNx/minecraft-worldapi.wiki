@@ -60,7 +60,7 @@ webhooks:
   hooks: []
 ```
 
-`enabled: false` stops every webhook and lets nobody make one; it isn't in the shipped file, and it's on by default. `allowPrivateAddresses: true` lets webhooks made in game, in the panel, or through the API post to this machine or the local network, such as a bot next to the server. `hooks` lists webhooks you keep in the file. [Webhooks](Webhooks) has every field and an example.
+`enabled: false` stops every webhook and lets nobody make one; it isn't in the shipped file, and it's on by default. `allowPrivateAddresses: true` lets webhooks made in game, in the panel, or through the API post to this machine or the local network, such as a bot next to the server, and over plain `http://`. `hooks` lists webhooks you keep in the file. [Webhooks](Webhooks) has every field and an example.
 
 ## Limits for blocks
 

@@ -2,7 +2,7 @@ A webhook posts what happens on your server to a chat as it happens: who joined,
 
 You make a webhook in one of four places:
 
-- **In game**, with buttons in chat: `/worldapi webhook`. The fastest way, and the URL never shows in chat or the log.
+- **In game**, with buttons in chat: `/worldapi webhook`. The fastest way: the game asks for the URL in a window of its own, so it never shows in chat or the log.
 - **In the admin panel**: Access → Webhooks.
 - **In `config.yml`**, under `webhooks.hooks`, for setups you keep in files.
 - **Through the API**: `POST /webhooks`, see [Access control](API-Access-control).
@@ -58,16 +58,16 @@ Any `https://` address you control gets each event as JSON, signed so you can te
 
 ### In game
 
-Every step is a button in chat. You need `worldapi.admin`, which operators have.
+Every step is a button in chat, and the secret goes into a window. You need `worldapi.admin`, which operators have.
 
 1. Run `/worldapi webhook`. It lists your webhooks, each with **[Test]**, **[Pause]**, and **[Delete]**. Press **[+ New webhook]**.
 2. Pick the service: Discord, Slack, Telegram, Microsoft Teams, or Google Chat.
 3. Pick the events: everything notable; joins, leaves, deaths, and advancements; server starts and stops, raids, and bosses; or chat.
 4. Pick the language.
-5. Paste the URL (it starts with `https://`), or for Telegram the bot token, into chat as a normal message. WorldAPI takes that message before anyone sees it: it reaches neither other players nor the server log.
+5. A window opens with one text field. Paste the URL (it starts with `https://`), or for Telegram the bot token, and press **Connect**. The window hands it straight to WorldAPI: it never passes through chat or a command, so neither other players, other plugins, nor the server log see it. Closed it by accident? **[Open it again]** in chat brings it back.
 6. Telegram only: write `/start` to the bot or add it to a group, then press **[Find chats]** and pick the chat.
 
-WorldAPI names the webhook after the service (`discord`, `discord-2`, …), saves it, and sends a test message right away. If the test doesn't arrive, it says why. A started setup waits ten minutes; **[Cancel]** stops it sooner.
+WorldAPI names the webhook after the service (`discord`, `discord-2`, …), saves it, and sends a test message right away. If the test doesn't arrive, it says why. A started setup waits ten minutes after your last step; **[Cancel]** stops it sooner.
 
 Change its events, language, or words later in the panel.
 
@@ -86,7 +86,7 @@ Open **Access → Webhooks** and press **New webhook**.
 
 ![A new Telegram webhook in the panel: the bot token, the chat found, the preset for joins, leaves, deaths, and advancements, and Russian](images/webhook-new.png)
 
-Each row has a switch that pauses the webhook and keeps its settings, a button for a test message, an editor, and a delete button. A JSON webhook's signing secret shows once, right after you make it; copy it then.
+Each row has a switch that pauses the webhook and keeps its settings, a button for a test message, an editor, and a delete button. A test goes out at most once every 10 seconds per webhook. A JSON webhook's signing secret shows once, right after you make it; copy it then.
 
 Webhooks from `config.yml` show a `config.yml` badge. You can test them here, but they change only in the file.
 
@@ -118,7 +118,7 @@ webhooks:
       permissions: [viewer]
 ```
 
-`/worldapi reload` applies the changes. Each webhook needs a `name`, a `format`, `topics`, and a `url`, or `botToken` and `chatId` for Telegram. `permissions` defaults to `server:read`, `players:read`, and `events:read`; `enabled: false` pauses one. To find a Telegram `chatId` without the panel, make the webhook in the panel once and copy the number from its row, or ask the API: `POST /webhooks/telegram/chats` with `{"botToken": "…"}`.
+`/worldapi reload` applies the changes. Each webhook needs a `name`, a `format`, `topics`, and a `url`, or `botToken` and `chatId` for Telegram. Webhooks in the file may use `http://`, for a receiver on the same machine; made ones need `https://`. `permissions` defaults to `server:read`, `players:read`, and `events:read`; `enabled: false` pauses one. To find a Telegram `chatId` without the panel, make the webhook in the panel once and copy the number from its row, or ask the API: `POST /webhooks/telegram/chats` with `{"botToken": "…"}`.
 
 Webhooks from `config.yml` and ones made elsewhere live side by side: the file holds its own, and the database holds the rest.
 
@@ -129,7 +129,7 @@ Webhooks from `config.yml` and ones made elsewhere live side by side: the file h
 | You write | It gets |
 |---|---|
 | `*` | Every notable event: what the event history records, joins, leaves, kicks, deaths, advancements, chat, raids, boss kills, skipped nights, the server starting and stopping, and plugins' recorded events. Not the noisy ones such as positions, damage, or blocks |
-| `player.*` | Every topic that starts with `player.`, noisy ones included |
+| `player.*` | Every topic that starts with `player.`, but not the sampled ones and not `player.command` |
 | `player.death` | One topic |
 | `ext.mobosses.boss.spawned` | A plugin's topic, see [Extensions](Extensions) |
 
@@ -141,6 +141,8 @@ The presets in game and in the panel:
 | Joins, leaves, deaths, advancements | `player.join`, `player.leave`, `player.death`, `player.advancement` |
 | Server, raids, bosses | `server.status`, `raid.start`, `raid.finish`, `entity.boss_killed`, `world.night_skipped` |
 | Chat | `player.chat` |
+
+Sampled topics, the values the WebSocket sends every few ticks (`player.move`, `player.health`, `player.inventory`, `world.time`, `world.weather`, `server.performance`), would flood a channel, so a webhook can't take them at all. Players' commands (`player.command`) come only when you name that topic yourself. A webhook takes at most 64 topics; `*` and `player.*` cover many.
 
 A webhook gets a topic only when its permissions allow it, as a token's would. Chat needs `chat:read`, and `events.chat: true` in `config.yml`, which records chat at all. `player.command` needs `logs:read`. Topics with places, such as deaths, keep their coordinates only with `players:private`; positions alone never reach a webhook without it.
 
@@ -180,9 +182,10 @@ Every message may use `{player}`, `{world}`, and `{topic}`, and any plain field 
 
 - **Never more than its maker.** A webhook gets only permissions the person who made it has, and changing or deleting one needs every permission it holds. Making webhooks needs `webhooks:manage`, which the `admin` and `owner` groups have.
 - **No coordinates and no chat by default.** A webhook usually posts to a shared channel, so it starts with `server:read`, `players:read`, and `events:read`. Add `players:private` for places and `chat:read` for chat only when everyone in that channel may see them.
-- **Not into your network.** A webhook made in game, in the panel, or through the API can't post to the server's own machine, a private network, or a cloud's metadata address. WorldAPI checks when you make it and before each delivery, so a name that later points inside is caught too. `webhooks.allowPrivateAddresses: true` lifts this, for a bot on the same machine; webhooks in `config.yml` may always.
-- **No pings.** Players write some of the text, chat above all, so a message can't mention `@everyone`: Discord gets no mentions, Slack and Google Chat get their markup escaped, and Telegram gets plain text.
-- **Secrets stay secret.** The API and the panel show a URL cut short (`https://discord.com/api/…`) and a Telegram webhook as its chat. The log names a webhook, never its URL. A webhook over plain `http://` to another machine gets a warning in the log.
+- **HTTPS, and not into your network.** A webhook made in game, in the panel, or through the API needs an `https://` address, and can't post to the server's own machine, a private network, or a cloud's metadata address. WorldAPI checks when you make it and before each delivery, so a name that later points inside is caught too. `webhooks.allowPrivateAddresses: true` lifts both, for a bot on the same machine; webhooks in `config.yml` may always.
+- **No pings, no hidden links.** Players write some of the text, chat above all, so a message can't mention `@everyone`: Discord gets no mentions, Slack and Google Chat get their markup escaped, and Telegram gets plain text. A Markdown link a player writes, such as `[free diamonds](https://…)`, arrives in Discord and Teams as plain text, not as a link.
+- **Secrets stay secret.** The API and the panel show only the host of an address (`https://example.com/…`), with the first path segment for Discord, Slack, and Google Chat (`https://discord.com/api/…`), and a Telegram webhook as its chat. The log names a webhook, never its URL. A webhook over plain `http://` to another machine gets a warning in the log.
+- **Limits.** The panel, the game, and the API keep at most 50 webhooks, plus those in `config.yml`. Sending a test needs every permission the webhook holds, and works once every 10 seconds per webhook, so nobody can make the server spam an address.
 - **A slow chat holds up only itself.** Each webhook has its own queue of 256 events and drops the oldest when it falls behind. A failed delivery tries again after a second and after five more, except for errors a retry won't fix. A webhook that keeps failing gets one try per event, with one line in the log, until it answers again.
 
 ## What a JSON webhook receives

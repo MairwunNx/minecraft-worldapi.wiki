@@ -45,7 +45,7 @@ curl -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/jso
   -d '{"name": "deaths", "format": "discord", "url": "https://discord.com/api/webhooks/…", "topics": ["player.death", "entity.boss_killed"], "language": "en"}'
 ```
 
-A webhook gets only permissions its maker has, and changing or deleting one needs every permission it holds. One made here can't post to the server's machine or a private network unless `webhooks.allowPrivateAddresses` allows it (400 `private_address`). Webhooks from `config.yml` change only there. [Webhooks](Webhooks) covers the services, the events, the wording, and how to check a JSON webhook's signature.
+A webhook gets only permissions its maker has, and changing or deleting one needs every permission it holds. One made here needs an `https://` address and can't post to the server's machine or a private network unless `webhooks.allowPrivateAddresses` allows it (400 `private_address`). WorldAPI keeps at most 50 made webhooks (409 `too_many_webhooks`), each with at most 64 topics (400 `too_many_topics`). A test needs every permission the webhook holds and goes out once every 10 seconds per webhook. Webhooks from `config.yml` change only there. [Webhooks](Webhooks) covers the services, the events, the wording, and how to check a JSON webhook's signature.
 
 ## Panel sign-in
 
