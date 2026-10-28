@@ -9,6 +9,13 @@ Anyone may read what you open to visitors. Everything else takes a token or a pa
 
 Clients send it as `Authorization: Bearer <token>`. The admin panel's Tokens page makes tokens too.
 
+## Two kinds of token
+
+- **Token**, for sites, bots, scripts, and dashboards. You get the token and nothing else.
+- **MCP connection** (kind `mcp`), for an AI agent. It works like any token, and comes with a ready setup for Claude Code, Codex, Cursor, OpenCode, or any MCP client, for every project or one. Make it with `/worldapi mcp <name> [group]`, in the panel under Tokens → New token → AI agent (MCP), or with `POST /tokens` and `"kind": "mcp"`. [MCP](MCP) walks through it.
+
+Both kinds take the same groups and permissions, show once, and are revoked the same way.
+
 ## Commands
 
 Every command needs `worldapi.admin`, which operators have.
@@ -20,6 +27,8 @@ Every command needs `worldapi.admin`, which operators have.
 | `/worldapi token create <name>` | Opens the token menu |
 | `/worldapi token list` | Every token with its permissions and expiry |
 | `/worldapi token revoke <name>` | Stops a token at once |
+| `/worldapi mcp <name> [group]` | An MCP connection for an AI agent, with a copy button per client; `viewer` unless you name a group |
+| `/worldapi webhook` | Your webhooks, and buttons to connect Discord, Slack, Telegram, Teams, or Google Chat; see [Webhooks](Webhooks) |
 | `/worldapi reload` | Applies `config.yml` without a restart |
 | `/worldapi status` | Shows what's running |
 
@@ -31,7 +40,7 @@ A token or an account lists permissions and groups. Four groups come ready; chan
 |---|---|
 | `viewer` | Everything a site or a curious agent reads: the server, worlds, players with their places and inventories, events, chat |
 | `moderator` | `viewer`, plus the console log, the command catalog, player changes, kicks, bans, and the whitelist; it sees operators but can't make them |
-| `admin` | Everything but writing files and Java scripts |
+| `admin` | Everything but writing files and Java scripts, webhooks included |
 | `owner` | Everything |
 
 ## Permissions
@@ -53,12 +62,22 @@ A token or an account lists permissions and groups. Four groups come ready; chan
 | `server:control` | Saving, restarting, stopping, and world seeds |
 | `files:read` | Server and plugin configs |
 | `files:write` | Changing them. Only `owner` has it unless you add it to a group |
-| `tokens:manage` | Tokens, panel accounts, and the audit log |
+| `tokens:manage` | Tokens, MCP connections, panel accounts, and the audit log |
+| `webhooks:manage` | Webhooks: making, changing, testing, and deleting them. A webhook gets only permissions its maker has |
 | `code` | Java scripts. Only `owner` has it |
 
 Nobody hands out more than they have: an `admin` can't make an `owner` token. `GET /api/v1/auth/me` tells a client what its token comes to.
 
 `commands:read` came in 4.1.0. A config that lists its own groups gets it only where you add it; the default `moderator`, `admin`, and `owner` have it, `viewer` and anonymous visitors don't. A monitoring token built on `viewer` stays as it was.
+
+`webhooks:manage` came in 4.3.0 the same way. If your config lists its own groups, add `"webhooks:manage"` where you want it, to `admin` and `owner` as the default does. The default lines read:
+
+```yaml
+auth:
+  groups:
+    admin: ["server:read", "players:read", "players:private", "events:read", "chat:read", "logs:read", "system:read", "world:write", "players:write", "players:moderate", "server:console", "commands:read", "server:control", "files:read", "tokens:manage", "webhooks:manage"]
+    owner: ["server:read", "players:read", "players:private", "events:read", "chat:read", "logs:read", "system:read", "world:write", "players:write", "players:moderate", "server:console", "commands:read", "server:control", "files:read", "files:write", "tokens:manage", "webhooks:manage", code]
+```
 
 Tokens from 2.x keep working: `read` means `viewer`, `write:world` and `write:players` mean `world:write` and `players:write`, and `admin` is the group.
 
