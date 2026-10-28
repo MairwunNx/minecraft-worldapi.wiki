@@ -6,15 +6,16 @@ A misspelled key is an error rather than a silent default. A failed reload keeps
 
 | Section | What it sets |
 |---|---|
-| `http` | Host, port (8110), base path (`/api/v1`), trusted proxies, the body size cap, and how long a request waits for the server thread |
+| `http` | Host, port (8110), base path (`/api/v1`), the public address, trusted proxies, the body size cap, and how long a request waits for the server thread |
 | `cors` | Sites that may call the API from a browser |
 | `auth` | Tokens, groups, and the paths visitors without a token may read |
 | `rateLimit` | Requests per minute for visitors (per IP) and for tokens (per token) |
 | `privacy` | Whether visitors see coordinates, inventories, IP addresses, and chat; all off by default |
 | `websocket` | Client limits, queue size, sampling intervals, and the topics open to visitors |
 | `events` | Chat recording, off by default, and how many days to keep history (0 keeps it forever) |
+| `webhooks` | Webhooks to chat services and your own URLs, and whether they may reach your network; see [Webhooks](Webhooks) |
 | `extensions` | Other plugins' data, and what of it visitors must not see anyway |
-| `limits` | Caps on page size, fills, spawns, removals, search radii, file reads, backups, and more |
+| `limits` | Caps on page size, fills, area reads, the undo journal, spawns, removals, search radii, file reads, backups, and more |
 | `panel` | The panel's public address for links in game, and item icons |
 | `scripts` | Java scripts, off by default |
 | `database` | SQLite, PostgreSQL, or MySQL and MariaDB |
@@ -40,6 +41,34 @@ auth:
       - /players/*
       - /leaderboards/*
 ```
+
+## The public address
+
+`http.publicUrl` is the address people reach the API at from outside, such as `https://mc.example.com/worldapi/api/v1`. The setup an MCP connection shows points there, so an AI client on another machine finds the server. Empty, WorldAPI guesses from the request, or uses `http://localhost:8110/api/v1` in game. `panel.publicUrl` is the panel's own address, for the link `/worldapi admin` sends.
+
+```yaml
+http:
+  publicUrl: https://mc.example.com/worldapi/api/v1
+```
+
+## Webhooks
+
+```yaml
+webhooks:
+  enabled: true
+  allowPrivateAddresses: false
+  hooks: []
+```
+
+`enabled: false` stops every webhook and lets nobody make one; it isn't in the shipped file, and it's on by default. `allowPrivateAddresses: true` lets webhooks made in game, in the panel, or through the API post to this machine or the local network, such as a bot next to the server. `hooks` lists webhooks you keep in the file. [Webhooks](Webhooks) has every field and an example.
+
+## Limits for blocks
+
+| Key | Default | What it caps |
+|---|---|---|
+| `limits.maxFillBlocks` | 32768 | Blocks one fill (`POST /worlds/{world}/blocks/fill`) may set |
+| `limits.maxReadBlocks` | 32768 | Blocks one area read (`GET /worlds/{world}/blocks`) may cover. It runs on the server thread, so a bigger box costs a longer tick |
+| `limits.undoBlocks` | 262144 | Blocks the undo journal keeps in memory until the server stops, across every change. The oldest changes drop out first; 0 keeps none, and nothing can be undone |
 
 ## Database
 
