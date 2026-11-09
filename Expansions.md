@@ -1,4 +1,4 @@
-The expansion API lets your plugin or mod share its data through WorldAPI. You declare the parameters, resources, and events you share as fields of one class, the way Exposed declares a table's columns. WorldAPI serves the resources at `/api/v1/extensions/<id>/…`, streams the events on the [WebSocket](WebSocket), keeps the recorded ones in its history, and the [MCP server](MCP) reads both through its `list_extensions` and `read_extension` tools. Your plugin stays the source of truth: WorldAPI reads a resource when a client asks and stores none of it.
+The expansion API lets your plugin or mod share its data through WorldAPI, and take requests to act. You declare the parameters, resources, actions, and events you share as fields of one class, the way Exposed declares a table's columns. WorldAPI serves the resources at `/api/v1/extensions/<id>/…`, streams the events on the [WebSocket](WebSocket), keeps the recorded ones in its history, and the [MCP server](MCP) reads both through its `list_extensions` and `read_extension` tools. Your plugin stays the source of truth: WorldAPI reads a resource when a client asks and stores none of it.
 
 The library is plain Java without dependencies, so it works from Kotlin, Java, or any JVM language, and one expansion runs on Paper, Fabric, and NeoForge. [Extensions](Extensions) shows what clients read.
 
@@ -9,7 +9,7 @@ The library is plain Java without dependencies, so it works from Kotlin, Java, o
 ```kotlin
 // build.gradle.kts
 repositories { mavenCentral() }
-dependencies { compileOnly("com.mairwunnx:worldapi-expansion:2.0.0") }
+dependencies { compileOnly("com.mairwunnx:worldapi-expansion:2.1.0") }
 ```
 
 ```xml
@@ -17,12 +17,12 @@ dependencies { compileOnly("com.mairwunnx:worldapi-expansion:2.0.0") }
 <dependency>
   <groupId>com.mairwunnx</groupId>
   <artifactId>worldapi-expansion</artifactId>
-  <version>2.0.0</version>
+  <version>2.1.0</version>
   <scope>provided</scope>
 </dependency>
 ```
 
-The API has its own version, apart from WorldAPI's. Within a major version it only grows. WorldAPI 4.5.0 brings 2.0, the API this page describes, in the package `com.mairwunnx.worldapi.expansion.v2`.
+The API has its own version, apart from WorldAPI's. Within a major version it only grows. WorldAPI 4.5.0 brings 2.0, the API this page describes, in the package `com.mairwunnx.worldapi.expansion.v2`, and WorldAPI 4.6.0 brings 2.1 with [actions](#actions).
 
 ## 2. See WorldAPI's classes
 
@@ -187,6 +187,36 @@ An event goes out only through the field that declared it, and only with its own
 
 Each event becomes the topic `ext.<id>.<name>`, like `ext.bosses.boss.killed`. `recorded()` keeps the events in `GET /events`, and `publicly()` lets visitors subscribe. The first `PlayerRef` among the record's components is the event's player, and the first `Place` names its world, so `GET /events?player=Steve` finds it.
 
+## Actions
+
+An action lets a client ask your plugin to do something: spawn one of its bosses, put a player into AFK. Clients call it with `POST` or `DELETE /extensions/<id>/<path>`, and the MCP server with `call_extension`. Actions need API 2.1 and WorldAPI 4.6.0.
+
+```kotlin
+object BossesExpansion : Expansion("bosses", "Bosses", "Bosses and their hunters") {
+    val type = text("type", "A boss type, like zombie").required()
+    val level = integer("level", "The boss level", 1, 100, 10)
+    val at = place("at", "Where to spawn it").required()
+    val player = player("player", "A player’s name or UUID")
+
+    val spawn = action("bosses/spawn", "Spawns a boss", ::spawn).body(type, level, at).permission(Permission.WORLD_WRITE).returns(Spawned::class.java).onServerThread()
+    val forgive = remove("players/{player}/streak", "Forgets a player’s deaths in a row", ::forgive).permission(Permission.PLAYERS_MODERATE).onServerThread()
+
+    private fun spawn(req: Request): Spawned = Bosses.spawn(req[type], req[level], req[at])
+    private fun forgive(req: Request) = Bosses.forgive(req[player].uuid())
+}
+```
+
+```java
+public final Action spawn = action("bosses/spawn", "Spawns a boss", this::spawn).body(type, level, at).permission(Permission.WORLD_WRITE).returns(Spawned.class).onServerThread();
+```
+
+- `action(...)` is a `POST` with a JSON body, `remove(...)` a `DELETE`. `body(...)` names the body's fields, `query(...)` the query's, and the path's `{parameters}` come as for a resource.
+- `place(name, description)` reads a `Place` from the body, sent as `{"world": "world", "x": 0, "y": 64, "z": 0}`. `required()` on any parameter makes a request without it answer 400.
+- **Every action names a `permission(...)`**: `WORLD_WRITE` for one that changes the world, `PLAYERS_MODERATE` for one that acts on another player, and so on. WorldAPI refuses an expansion with an action that names none.
+- An action never answers a visitor without a token, whatever the server's anonymous settings. WorldAPI records every call in its audit log, with the token's name, the path, and the answer's status.
+- Answers and exceptions work as for resources: 400 for `IllegalArgumentException`, 404 for `NoSuchElementException`, 502 for anything else.
+- An expansion built against 2.1 that also runs on WorldAPI 4.5.0 should declare its actions in an expansion of their own, so the older WorldAPI keeps its resources when `action` is missing.
+
 ## Privacy
 
 WorldAPI looks at the types in your records, so you rarely check anything yourself:
@@ -203,7 +233,7 @@ While the expansion is built, the library throws for:
 - an event, a resource, or a parameter declared twice
 - a path that names a parameter you didn't declare above it
 
-When it registers, WorldAPI refuses an id another plugin owns, and an expansion built against a newer API than its own. Each refusal is a line in WorldAPI's log, and your plugin keeps running.
+When it registers, WorldAPI refuses an id another plugin owns, an action without a permission, and an expansion built against a newer API than its own. Each refusal is a line in WorldAPI's log, and your plugin keeps running.
 
 ## Fabric and NeoForge
 
