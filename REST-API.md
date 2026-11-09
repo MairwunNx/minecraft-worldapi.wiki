@@ -1,4 +1,4 @@
-Everything a client can call lives under `/api/v1`. This page gives the rules every endpoint follows; the pages under “API” in the sidebar list the endpoints by area.
+Everything a client can call lives under `/api/v1`. This page gives the rules every endpoint follows. The pages under “API” in the sidebar list the endpoints by area.
 
 Your server documents itself: `/api/v1/docs` shows every endpoint with every field, and `/api/v1/openapi.json` is the same as an OpenAPI 3.1 document for code generators. A copy sits in the repository as [docs/openapi.json](https://github.com/MairwunNx/minecraft-worldapi/blob/master/docs/openapi.json).
 
@@ -19,8 +19,8 @@ Your server documents itself: `/api/v1/docs` shows every endpoint with every fie
 
 ## Conventions
 
-- JSON in camelCase. Times are ISO-8601; where ticks matter, they come along (`dayTime`, `fullTime`, `durationTicks`).
-- Players go by UUID or name; worlds by name (`world_nether` on Paper, `the_nether` on Fabric and NeoForge), by the other platform's name, or by key (`minecraft:the_nether`).
+- JSON in camelCase. Times are ISO-8601. Where ticks matter, they come along (`dayTime`, `fullTime`, `durationTicks`).
+- Players go by UUID or name, worlds by name (`world_nether` on Paper, `the_nether` on Fabric and NeoForge), by the other platform's name, or by key (`minecraft:the_nether`).
 - GET reads, POST creates or runs an action, PATCH changes properties, PUT sets a block or writes a file, DELETE removes.
 - Lists page with `limit` and `cursor`: pass the `nextCursor` of one page to get the next. Lists with a `total` answer `limit=0` with the total alone, for a quick count.
 - Write bodies are strict: an unknown field is a `400`, not a silent no-op. Only the fields you send change.

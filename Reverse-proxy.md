@@ -42,7 +42,7 @@ location /worldapi/ {
 }
 ```
 
-**Docker Compose**, the whole server with Caddy in front. Only 25565 and the web ports face the internet; 8110 stays on the compose network:
+**Docker Compose**, the whole server with Caddy in front. Only 25565 and the web ports face the internet, and 8110 stays on the compose network:
 
 ```yaml
 services:

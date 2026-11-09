@@ -1,6 +1,6 @@
-The expansion API lets your plugin share its data through WorldAPI with a few typed classes. You list resources clients may read and the events you publish; WorldAPI serves them at `/api/v1/extensions/<id>/…`, streams the events on the [WebSocket](WebSocket), keeps the recorded ones in its history, and the [MCP server](MCP) reads them through its `list_extensions` and `read_extension` tools. Your plugin stays the source of truth: WorldAPI reads a resource when a client asks and stores none of it.
+The expansion API lets your plugin share its data through WorldAPI with a few typed classes. You list resources clients may read and the events you publish. WorldAPI serves them at `/api/v1/extensions/<id>/…`, streams the events on the [WebSocket](WebSocket), keeps the recorded ones in its history, and the [MCP server](MCP) reads them through its `list_extensions` and `read_extension` tools. Your plugin stays the source of truth: WorldAPI reads a resource when a client asks and stores none of it.
 
-The library is plain Java without dependencies, so it works from Java, Kotlin, or any JVM language, and the same expansion will run on the Fabric and NeoForge builds of WorldAPI once they arrive. It's the only way since WorldAPI 4.0.0, which removed the older map-based bridge in Bukkit's `ServicesManager`; [Extensions](Extensions) shows what clients read.
+The library is plain Java without dependencies, so it works from Java, Kotlin, or any JVM language, and the same expansion will run on the Fabric and NeoForge builds of WorldAPI once they arrive. It's the only way since WorldAPI 4.0.0, which removed the older map-based bridge in Bukkit's `ServicesManager`. [Extensions](Extensions) shows what clients read.
 
 ## 1. Add the library
 
@@ -119,7 +119,7 @@ public void onEnable() {
 
 Or let WorldAPI find it: put your class's full name in `src/main/resources/META-INF/services/com.mairwunnx.worldapi.expansion.WorldApiExpansion`. WorldAPI then makes it with its public constructor without arguments when your plugin is enabled, and nothing in your code mentions WorldAPI. An expansion found this way can reach your plugin through `JavaPlugin.getPlugin(BossesPlugin.class)`.
 
-Either way WorldAPI drops your expansion when your plugin stops; `WorldApiExpansions.unregister("bosses")` does it earlier. The log says what it took:
+Either way WorldAPI drops your expansion when your plugin stops, and `WorldApiExpansions.unregister("bosses")` does it earlier. The log says what it took:
 
 ```
 [WorldAPI] Bosses shares bosses: 3 resources, 2 topics
@@ -133,12 +133,12 @@ WorldApiExpansions.publish("bosses", Event.of("boss.killed", Map.of("type", "zom
     .world(player.getWorld().getName()));
 ```
 
-`publish` is safe from any thread; the event reaches clients from the server thread. It returns `false`, and drops the event, while WorldAPI isn't running, so you can call it without checking. An event your expansion doesn't list throws `IllegalArgumentException`.
+`publish` is safe from any thread, and the event reaches clients from the server thread. It returns `false`, and drops the event, while WorldAPI isn't running, so you can call it without checking. An event your expansion doesn't list throws `IllegalArgumentException`.
 
 ## Resources
 
 - A path is segments of `a-z 0-9 _ -`, or `{name}` for a parameter, which `request.path("name")` gives back.
-- `request.query("limit")` reads a query parameter, null when it's missing; `request.query("limit", 10, 1, 50)` reads a whole number with a default and bounds, and answers 400 for anything else.
+- `request.query("limit")` reads a query parameter, null when it's missing. `request.query("limit", 10, 1, 50)` reads a whole number with a default and bounds, and answers 400 for anything else.
 - `request.anonymous()`, `request.can("players:private")`, and `request.seesCoordinates()` say who asks, so one resource can show more to some clients. [Tokens and permissions](Tokens-and-permissions) lists the permissions.
 - A handler returns plain Java values: maps, lists, arrays, strings, numbers, booleans, and null. UUIDs, enums, and times turn into strings, anything else into its `toString()`. A `CompletionStage` of those lets you finish on your own thread.
 - Throw `IllegalArgumentException` for 400 and `NoSuchElementException` for 404, each with a short message for the client. Any other exception answers 502.
@@ -146,7 +146,7 @@ WorldApiExpansions.publish("bosses", Event.of("boss.killed", Map.of("type", "zom
 
 ## Events
 
-Each type becomes the topic `ext.<id>.<name>`, like `ext.bosses.boss.killed`. `recorded()` keeps the events in `GET /events`; `publicly()` lets visitors subscribe. Visitors never get the coordinate keys in the data (`location`, `position`, and the like) unless the server's owner opened coordinates to them, and an event about a vanished player shows only to clients with `players:moderate`, as WorldAPI's own do.
+Each type becomes the topic `ext.<id>.<name>`, like `ext.bosses.boss.killed`. `recorded()` keeps the events in `GET /events`, and `publicly()` lets visitors subscribe. Visitors never get the coordinate keys in the data (`location`, `position`, and the like) unless the server's owner opened coordinates to them, and an event about a vanished player shows only to clients with `players:moderate`, as WorldAPI's own do.
 
 ## Privacy
 
@@ -162,6 +162,6 @@ WorldAPI refuses a broken expansion with a line in its log, and your plugin keep
 
 ## Fabric and NeoForge
 
-The API doesn't depend on Bukkit, Fabric, or NeoForge, so one expansion class serves every platform. WorldAPI's mods find expansions the same way, through `META-INF/services` in any mod's jar or `WorldApiExpansions.register`. Depend on `com.mairwunnx:worldapi-expansion` with `compileOnly` (Loom's `modCompileOnly` isn't needed: it's plain Java), and add WorldAPI to your mod's optional dependencies so it loads first. In singleplayer, WorldAPI starts with each world you open and stops when you leave. A `register`ed expansion stays registered in between and reaches every next world; `publish` returns `false` while no world is open, and `available()` says whether one is.
+The API doesn't depend on Bukkit, Fabric, or NeoForge, so one expansion class serves every platform. WorldAPI's mods find expansions the same way, through `META-INF/services` in any mod's jar or `WorldApiExpansions.register`. Depend on `com.mairwunnx:worldapi-expansion` with `compileOnly` (Loom's `modCompileOnly` isn't needed: it's plain Java), and add WorldAPI to your mod's optional dependencies so it loads first. In singleplayer, WorldAPI starts with each world you open and stops when you leave. A `register`ed expansion stays registered in between and reaches every next world. `publish` returns `false` while no world is open, and `available()` says whether one is.
 
 Next: [Java scripts](Java-scripts).

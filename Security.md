@@ -1,6 +1,6 @@
 WorldAPI hands out exactly what you allow and nothing more.
 
-- 👑 **Operators come with the console.** Making or unmaking operators, through `/server/ops`, a player's permissions, or `ops.json`, needs `server:console`, not `players:moderate`: an operator runs `/worldapi`, which hands out any permission. The API never changes WorldAPI's own `worldapi.*` nodes either; console commands that name one get 403 `protected_permission`.
+- 👑 **Operators come with the console.** Making or unmaking operators, through `/server/ops`, a player's permissions, or `ops.json`, needs `server:console`, not `players:moderate`: an operator runs `/worldapi`, which hands out any permission. The API never changes WorldAPI's own `worldapi.*` nodes either. Console commands that name one get 403 `protected_permission`.
 - 🔒 **No write without a token.** Visitors can only read, and only the paths you list. Each token and account can do only what its permissions say, one without permissions can do nothing, and nobody hands out more than they have.
 - 🙈 **Private by default.** Visitors never see coordinates, inventories, IP addresses, or chat unless you turn that on. Block search, which would work as an x-ray, always needs a token.
 - 🏠 **Loopback means this computer.** When WorldAPI listens on `127.0.0.1`, as every singleplayer world does, it answers only requests whose `Host` names the loopback, and refuses a browser's `Origin` from anywhere else unless `cors.allowedOrigins` lists it. A web page can't reach it through DNS rebinding.

@@ -34,8 +34,8 @@ The agent gets everything WorldAPI's `admin` group may do, the same as the token
 
 - **A world, a server.** The game runs a small server under every world you open. WorldAPI starts with it and listens on `127.0.0.1:8110`, and stops when you leave, freeing the port. With a second game open, the next world takes 8111, and so on up to 8119.
 - **Finding the game.** While a world is open, WorldAPI writes `~/.worldapi/local/<port>.json` with its address and token, readable by you only, and removes it when you leave. minecraft-mcp reads that folder on every call, so it follows you from world to world. Between worlds it answers that no world is open.
-- **Each world its own data.** The event history, play sessions, and tokens you make live in the save's `worldapi/` folder. Copy a world, and the copy has them; delete it, and they go with it. The config and its token in `config/worldapi/` serve every world.
-- **Only this computer.** A singleplayer world never listens beyond `127.0.0.1`, and answers only requests that name it as `localhost` or `127.0.0.1`. A web page can't reach it, and neither can a LAN guest. Opening the world to LAN changes nothing for the API; `GET /server` then says `"lan": true`.
+- **Each world its own data.** The event history, play sessions, and tokens you make live in the save's `worldapi/` folder. Copy a world, and the copy has them. Delete it, and they go with it. The config and its token in `config/worldapi/` serve every world.
+- **Only this computer.** A singleplayer world never listens beyond `127.0.0.1`, and answers only requests that name it as `localhost` or `127.0.0.1`. A web page can't reach it, and neither can a LAN guest. Opening the world to LAN changes nothing for the API, and `GET /server` then says `"lan": true`.
 - **What clients see.** `GET /server` says `"platform": "fabric"` or `"neoforge"`, `"side": "integrated"`, whether the world allows `cheats`, and whether the game is `paused`. Worlds are `overworld`, `the_nether`, and `the_end`.
 
 ## The admin panel

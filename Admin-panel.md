@@ -38,7 +38,7 @@ An owner or admin invites people from the Accounts page. The invite is a code th
 
 ## MCP connections
 
-**Access → Tokens → New token** has two tabs. **Token** makes a plain one; **AI agent (MCP)** makes a token with a ready setup for Claude Code, Codex, Cursor, OpenCode, or any MCP client. Pick a tab per client, and turn on **This project only** to keep the server out of your other projects. The token and the setup show only once, so copy them before you press **Done**.
+**Access → Tokens → New token** has two tabs. **Token** makes a plain one, and **AI agent (MCP)** makes a token with a ready setup for Claude Code, Codex, Cursor, OpenCode, or any MCP client. Pick a tab per client, and turn on **This project only** to keep the server out of your other projects. The token and the setup show only once, so copy them before you press **Done**.
 
 ![The Tokens page: tokens from config.yml, MCP connections, and an expired token](images/tokens.png)
 

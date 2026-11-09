@@ -6,7 +6,7 @@ An MCP connection is a token of its own kind, `mcp`, that comes with a ready set
 
 ### In game
 
-1. Run `/worldapi mcp <name> [group]`, such as `/worldapi mcp claude-laptop`. The group is `viewer` unless you name another; start there and add write permissions once you trust the setup.
+1. Run `/worldapi mcp <name> [group]`, such as `/worldapi mcp claude-laptop`. The group is `viewer` unless you name another. Start there and add write permissions once you trust the setup.
 2. Chat shows two rows of buttons, one per client: Claude Code, Codex, Cursor, OpenCode, and any other MCP client. The first row sets the client up for every project on your machine, the second for one project only.
 3. Press a button: it copies the command or the file's content. Paste it where “Where each setup goes” below says, and ask something.
 
@@ -26,13 +26,13 @@ The Tokens page marks these tokens “AI agent (MCP)”. Revoke one there, or wi
 
 | Client | For every project | For one project only |
 |---|---|---|
-| Claude Code | `claude mcp add minecraft --scope user …` | `claude mcp add minecraft --scope local …`, run in the project's folder; it stays on your machine and never reaches the repository |
+| Claude Code | `claude mcp add minecraft --scope user …` | `claude mcp add minecraft --scope local …`, run in the project's folder. It stays on your machine and never reaches the repository |
 | Codex | `codex mcp add minecraft …` | `.codex/config.toml` in the project. Codex reads it only once you mark the project as trusted |
 | Cursor | `~/.cursor/mcp.json`, or the **Add to Cursor** button in the panel | `.cursor/mcp.json` in the project |
 | OpenCode | `~/.config/opencode/opencode.json` | `opencode.json` in the project |
 | Any other | An `mcpServers` block, or the command `npx -y @mairwunnx/minecraft-mcp` with `WORLDAPI_URL` and `WORLDAPI_TOKEN` | — |
 
-A project file holds the token, so add it to `.gitignore`; the panel reminds you. If the file exists already, merge the `minecraft` entry into it.
+A project file holds the token, so add it to `.gitignore`. The panel reminds you. If the file exists already, merge the `minecraft` entry into it.
 
 ### The address in the setup
 

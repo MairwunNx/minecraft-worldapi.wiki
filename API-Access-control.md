@@ -54,7 +54,7 @@ The admin panel calls the same API with a session cookie instead of a token. The
 | Endpoint | What it does |
 |---|---|
 | `GET /auth/status` | Whether the panel has an account yet, WorldAPI's version, and whether the connection is secure |
-| `GET /auth/me` | Who's calling and the permissions they come to; answers for tokens too |
+| `GET /auth/me` | Who's calling and the permissions they come to, for tokens too |
 | `POST /auth/setup` | Takes a code from `/worldapi admin` or an invite, with a password, and signs in |
 | `POST /auth/login` | Signs in with a name and a password |
 | `POST /auth/password` | Changes your password |

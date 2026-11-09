@@ -26,7 +26,7 @@ For anything you hand out, make a smaller token in game: `/worldapi token create
 ## 3. Open the admin panel
 
 1. In game, run `/worldapi admin`. You get a code that works for 30 minutes.
-2. Open the panel. Through an SSH tunnel (`ssh -L 8110:localhost:8110 you@your-server`) that's `http://localhost:8110/admin/`; behind a proxy, `https://<your-domain>/worldapi/admin/`.
+2. Open the panel. Through an SSH tunnel (`ssh -L 8110:localhost:8110 you@your-server`) that's `http://localhost:8110/admin/`, and behind a proxy `https://<your-domain>/worldapi/admin/`.
 3. Choose “I have a code”, enter it, and pick a password of at least 10 characters. The account takes your player name and joins the `owner` group.
 
 From then on, sign in with your name and password. `/worldapi` alone opens a chest menu with all of this: WorldAPI's state, a panel code, tokens, accounts, groups, and a config reload.

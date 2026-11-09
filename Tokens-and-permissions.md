@@ -27,19 +27,19 @@ Every command needs `worldapi.admin`, which operators have.
 | `/worldapi token create <name>` | Opens the token menu |
 | `/worldapi token list` | Every token with its permissions and expiry |
 | `/worldapi token revoke <name>` | Stops a token at once |
-| `/worldapi mcp <name> [group]` | An MCP connection for an AI agent, with a copy button per client; `viewer` unless you name a group |
-| `/worldapi webhook` | Your webhooks, and buttons to connect Discord, Slack, Telegram, Teams, or Google Chat; see [Webhooks](Webhooks) |
+| `/worldapi mcp <name> [group]` | An MCP connection for an AI agent, with a copy button per client, `viewer` unless you name a group |
+| `/worldapi webhook` | Your webhooks, and buttons to connect Discord, Slack, Telegram, Teams, or Google Chat: see [Webhooks](Webhooks) |
 | `/worldapi reload` | Applies `config.yml` without a restart |
 | `/worldapi status` | Shows what's running |
 
 ## Groups
 
-A token or an account lists permissions and groups. Four groups come ready; change them or add your own in `auth.groups`.
+A token or an account lists permissions and groups. Four groups come ready. Change them or add your own in `auth.groups`.
 
 | Group | Gets |
 |---|---|
 | `viewer` | Everything a site or a curious agent reads: the server, worlds, players with their places and inventories, events, chat |
-| `moderator` | `viewer`, plus the console log, the command catalog, player changes, kicks, bans, and the whitelist; it sees operators but can't make them |
+| `moderator` | `viewer`, plus the console log, the command catalog, player changes, kicks, bans, and the whitelist. It sees operators but can't make them |
 | `admin` | Everything but writing files and Java scripts, webhooks included |
 | `owner` | Everything |
 
@@ -57,7 +57,7 @@ A token or an account lists permissions and groups. Four groups come ready; chan
 | `world:write` | Time, weather, rules, the border, blocks, containers, entities, explosions, lightning, sounds, particles |
 | `players:write` | Teleports, messages, player state, inventories, effects, advancements |
 | `players:moderate` | Kicks, bans, the whitelist, the operator list, vanished players, and IP addresses |
-| `server:console` | Console commands, the command catalog, and making operators; it reaches as far as `owner` |
+| `server:console` | Console commands, the command catalog, and making operators. It reaches as far as `owner` |
 | `commands:read` | The command catalog: every command with its plugin, description, and usage, without running any |
 | `server:control` | Saving, restarting, stopping, and world seeds |
 | `files:read` | Server and plugin configs |
@@ -68,9 +68,9 @@ A token or an account lists permissions and groups. Four groups come ready; chan
 
 Nobody hands out more than they have: an `admin` can't make an `owner` token. `GET /api/v1/auth/me` tells a client what its token comes to.
 
-`commands:read` came in 4.1.0. A config that lists its own groups gets it only where you add it; the default `moderator`, `admin`, and `owner` have it, `viewer` and anonymous visitors don't. A monitoring token built on `viewer` stays as it was.
+`commands:read` came in 4.1.0. A config that lists its own groups gets it only where you add it. The default `moderator`, `admin`, and `owner` have it, while `viewer` and anonymous visitors don't. A monitoring token built on `viewer` stays as it was.
 
-`webhooks:manage` came in 4.3.0. WorldAPI gives it to `admin` and `owner` on its own while they list exactly what 4.2 shipped; your config.yml stays as it is. If you changed either group, add `"webhooks:manage"` yourself. The default lines read:
+`webhooks:manage` came in 4.3.0. WorldAPI gives it to `admin` and `owner` on its own while they list exactly what 4.2 shipped, and your config.yml stays as it is. If you changed either group, add `"webhooks:manage"` yourself. The default lines read:
 
 ```yaml
 auth:
@@ -97,10 +97,10 @@ auth:
       rateLimit: { requestsPerMinute: 600, burst: 100 }
 ```
 
-`/worldapi reload` applies them. A token from the config can't be revoked from the menu; remove it from the file.
+`/worldapi reload` applies them. A token from the config can't be revoked from the menu: remove it from the file.
 
 ## What visitors without a token see
 
-`auth.anonymous.endpoints` lists the paths visitors may read; they can never write. `privacy.anonymous` keeps coordinates, inventories, IP addresses, and chat from them, all off by default. `websocket.anonymousTopics` lists the live topics they may follow. See [Configuration](Configuration).
+`auth.anonymous.endpoints` lists the paths visitors may read. They can never write. `privacy.anonymous` keeps coordinates, inventories, IP addresses, and chat from them, all off by default. `websocket.anonymousTopics` lists the live topics they may follow. See [Configuration](Configuration).
 
 Next: [Admin panel](Admin-panel).

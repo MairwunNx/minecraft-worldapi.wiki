@@ -42,12 +42,12 @@ ws.onmessage = (message) => {
 | Topic | When |
 |---|---|
 | `player.join`, `player.leave`, `player.kick` | Someone joins, leaves, or gets kicked. Snapshot: who's online |
-| `player.death`, `player.respawn` | Deaths with the message, cause, and killer; respawns with the bed or anchor |
+| `player.death`, `player.respawn` | Deaths with the message, cause, and killer, and respawns with the bed or anchor |
 | `player.advancement` | An advancement with its title and frame (`task`, `goal`, `challenge`) |
-| `player.chat` | Chat messages, only when `events.chat` is on; `chat:read` only |
-| `player.command` | Commands players run; `logs:read` only |
+| `player.chat` | Chat messages, only when `events.chat` is on, `chat:read` only |
+| `player.command` | Commands players run, `logs:read` only |
 | `player.move` | Positions, at most once a second per player, only when they moved. Hidden from visitors by default |
-| `player.health`, `player.damage` | Health with its maximum, food, absorption, active effects, and whether the player is frozen, when any of them change; damage with its cause, at most four a second |
+| `player.health`, `player.damage` | Health with its maximum, food, absorption, active effects, and whether the player is frozen, when any of them change. Damage with its cause, at most four a second |
 | `player.inventory` | The full inventory when it changes |
 | `player.gamemode`, `player.level_up`, `player.sleep`, `player.world_change`, `player.portal` | What the names say |
 | `player.kill`, `player.fish`, `player.enchant`, `player.trade`, `player.craft` | Mob kills, catches, enchanting, villager trades, and crafting (added up over a few seconds) |
@@ -55,13 +55,13 @@ ws.onmessage = (message) => {
 | `world.weather`, `world.lightning`, `world.night_skipped` | Weather changes, strikes, and nights everyone slept through |
 | `world.load`, `world.unload` | Worlds coming and going |
 | `entity.boss_killed` | The dragon, the wither, elder guardians, and wardens, with who was there |
-| `entity.death`, `entity.explode` | Mob deaths per type over a few seconds; explosions with their size |
+| `entity.death`, `entity.explode` | Mob deaths per type over a few seconds, and explosions with their size |
 | `raid.start`, `raid.finish` | Raids, with the winners |
 | `block.break`, `block.place` | Blocks per player and type, added up over `websocket.blockWindowSeconds` |
 | `server.performance` | TPS, tick times, memory, and CPU every five seconds |
-| `server.status`, `server.plugin` | Start, stop, saves; plugins enabled and disabled |
-| `server.console` | Console lines as they're printed, colors stripped and tokens blanked; `logs:read` only |
-| `script.log` | Lines Java scripts log; `code` only |
+| `server.status`, `server.plugin` | Start, stop, and saves, plus plugins enabled and disabled |
+| `server.console` | Console lines as they're printed, colors stripped and tokens blanked, `logs:read` only |
+| `script.log` | Lines Java scripts log, `code` only |
 | `ext.<namespace>.<event>` | Other plugins' events (see [Extensions](Extensions)) |
 
 Joins, leaves, kicks, deaths, advancements, chat, skipped nights, boss kills, raids, and server status also go to the history behind `GET /events`.
@@ -72,6 +72,6 @@ Events about a vanished player, and their state in snapshots, reach clients with
 
 ## Slow clients
 
-Each client has its own queue. State topics (time, weather, positions, health, inventories, performance) keep only the newest value per player or world, so a slow client catches up instead of lagging behind. Other events queue up to `websocket.queueSize`; past that, the oldest are dropped and the client gets `{ "op": "dropped", "count": n }`. A slow client never holds up the server or anyone else.
+Each client has its own queue. State topics (time, weather, positions, health, inventories, performance) keep only the newest value per player or world, so a slow client catches up instead of lagging behind. Other events queue up to `websocket.queueSize`. Past that, the oldest are dropped and the client gets `{ "op": "dropped", "count": n }`. A slow client never holds up the server or anyone else.
 
 Next: [Extensions](Extensions).

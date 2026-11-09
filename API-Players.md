@@ -48,7 +48,7 @@ Players online and offline, what they carry, and what they've done. Every path s
 ## Notes
 
 - `GET /players/{player}?include=inventory,enderchest,effects,deaths,sessions,statistics,advancements,target` adds those parts to the profile in one answer. `target`, for an online player and with `players:private`, is what they look at: the first block in their line of sight within 64 blocks with the `face` it hits, the nearest entity before it, the distance to each, and `eye`, where their eyes are and which way they look. An offline player's inventory and ender chest come from their playerdata file. `deaths` holds the last place the game saw them die and the newest five deaths from the history, with causes and killers.
-- Changing a player's state, inventory, or effects needs them online; otherwise the answer is `409 player_offline`. Statistics and advancements still read from the saved files.
+- Changing a player's state, inventory, or effects needs them online, or the answer is `409 player_offline`. Statistics and advancements still read from the saved files.
 - `GET /players/{player}/advancements` lists every advancement on the server, started or not, with its title and parent, so `done=false` reads as what's left to do.
 - Statistics use vanilla ids, as in the stats files: `custom:play_time`, `mined:diamond_ore`, `killed:zombie`.
 

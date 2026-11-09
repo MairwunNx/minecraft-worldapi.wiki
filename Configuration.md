@@ -1,6 +1,6 @@
 Everything lives in `plugins/WorldAPI/config.yml` on Paper, and `config/worldapi/config.yml` on Fabric and NeoForge, with a comment on every setting. `/worldapi reload` applies it without a restart.
 
-A misspelled key is an error rather than a silent default. A failed reload keeps the old config and says why. A change under `http` or `cors` restarts the HTTP server, which drops open WebSocket connections; clients reconnect.
+A misspelled key is an error rather than a silent default. A failed reload keeps the old config and says why. A change under `http` or `cors` restarts the HTTP server, which drops open WebSocket connections. Clients reconnect.
 
 ## Sections
 
@@ -10,16 +10,16 @@ A misspelled key is an error rather than a silent default. A failed reload keeps
 | `cors` | Sites that may call the API from a browser |
 | `auth` | Tokens, groups, and the paths visitors without a token may read |
 | `rateLimit` | Requests per minute for visitors (per IP) and for tokens (per token) |
-| `privacy` | Whether visitors see coordinates, inventories, IP addresses, and chat; all off by default |
+| `privacy` | Whether visitors see coordinates, inventories, IP addresses, and chat, all off by default |
 | `websocket` | Client limits, queue size, sampling intervals, and the topics open to visitors |
 | `events` | Chat recording, off by default, and how many days to keep history (0 keeps it forever) |
-| `webhooks` | Webhooks to chat services and your own URLs, and whether they may reach your network; see [Webhooks](Webhooks) |
+| `webhooks` | Webhooks to chat services and your own URLs, and whether they may reach your network: see [Webhooks](Webhooks) |
 | `extensions` | Other plugins' data, and what of it visitors must not see anyway |
 | `limits` | Caps on page size, fills, area reads, the undo journal, spawns, removals, search radii, file reads, backups, and more |
 | `panel` | The panel's public address for links in game, and item icons |
 | `scripts` | Java scripts, off by default |
 | `database` | SQLite, PostgreSQL, or MySQL and MariaDB |
-| `metrics` | `false` turns bStats off for WorldAPI; Paper only |
+| `metrics` | `false` turns bStats off for WorldAPI, Paper only |
 
 ## A public site
 
@@ -69,7 +69,7 @@ webhooks:
 |---|---|---|
 | `limits.maxFillBlocks` | 32768 | Blocks one fill (`POST /worlds/{world}/blocks/fill`) may set |
 | `limits.maxReadBlocks` | 32768 | Blocks one area read (`GET /worlds/{world}/blocks`) may cover. It runs on the server thread, so a bigger box costs a longer tick |
-| `limits.undoBlocks` | 262144 | Blocks the undo journal keeps in memory until the server stops, across every change. The oldest changes drop out first; 0 keeps none, and nothing can be undone |
+| `limits.undoBlocks` | 262144 | Blocks the undo journal keeps in memory until the server stops, across every change. The oldest changes drop out first. 0 keeps none, and nothing can be undone |
 
 ## Database
 

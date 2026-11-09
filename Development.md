@@ -13,7 +13,7 @@ How WorldAPI is made and checked.
 
 ## Tests
 
-`./gradlew build` runs them in every module. There is no MockBukkit for Paper 26.3, so tests that need Bukkit's types use small fakes in `paper/src/test`; the rest live in `core/src/test` and `expansion/src/test`.
+`./gradlew build` runs them in every module. There is no MockBukkit for Paper 26.3, so tests that need Bukkit's types use small fakes in `paper/src/test`. The rest live in `core/src/test` and `expansion/src/test`.
 
 The mods have more:
 
@@ -26,11 +26,11 @@ The mods have more:
 ## Changing an endpoint
 
 1. Change the route and its data classes.
-2. Run `WORLDAPI_UPDATE_OPENAPI=1 ./gradlew test`. It rewrites `docs/openapi.json`; a stale document fails the tests, and so does a mod route that differs from Paper's.
+2. Run `WORLDAPI_UPDATE_OPENAPI=1 ./gradlew test`. It rewrites `docs/openapi.json`. A stale document fails the tests, and so does a mod route that differs from Paper's.
 3. In [minecraft-mcp](https://github.com/MairwunNx/minecraft-mcp), run `npm run generate` and fix what the typecheck flags.
 4. Describe it on the matching page of this wiki.
 
-Add fields; don't rename or remove them. Sites, the MCP server, and the exporter read them.
+Add fields, but don't rename or remove them. Sites, the MCP server, and the exporter read them.
 
 ## On a real server
 

@@ -34,7 +34,7 @@ Configs you change through `/files` belong to the server and other plugins: they
 
 ## Does WorldAPI see history from before I installed it?
 
-No. It records events from the moment it's installed; older joins and deaths stay in the server logs. Statistics and advancements come from the game's own files, so they cover everything.
+No. It records events from the moment it's installed. Older joins and deaths stay in the server logs. Statistics and advancements come from the game's own files, so they cover everything.
 
 ## What can't WorldAPI do?
 
@@ -42,4 +42,4 @@ WorldAPI uses no NMS, so a few things stay out of reach:
 
 - **Offline players' inventories, ender chests, health, and effects can't change.** Paper exposes them only for online players, so WorldAPI answers `409 player_offline`. It still reads an offline player's inventory and ender chest from their playerdata file, and statistics, advancements, and `XpTotal` from the vanilla files.
 - **Raw NBT of block entities.** WorldAPI shows what Paper models: container contents, sign text, spawner type, skull owner, jukebox record. Items come with their full component string, such as `minecraft:diamond_sword[enchantments={sharpness:5}]`.
-- **Particles with extra data** (dust colors, block particles) aren't supported yet; plain particles are.
+- **Particles with extra data** (dust colors, block particles) aren't supported yet, but plain particles are.

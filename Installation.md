@@ -24,7 +24,7 @@ If your server runs in [itzg/minecraft-server](https://docker-minecraft-server.r
 
 `worldapi:<version>`, like `worldapi:4.2.0`, pins a version. To take the jar from GitHub instead, use `PLUGINS: https://github.com/MairwunNx/minecraft-worldapi/releases/latest/download/worldapi-paper.jar`.
 
-For a Fabric server, set `TYPE: FABRIC` and `MODRINTH_PROJECTS: fabric-api,worldapi`; for NeoForge, `TYPE: NEOFORGE` and `MODRINTH_PROJECTS: worldapi`. The image picks the version for the loader.
+For a Fabric server, set `TYPE: FABRIC` and `MODRINTH_PROJECTS: fabric-api,worldapi`. For NeoForge, `TYPE: NEOFORGE` and `MODRINTH_PROJECTS: worldapi`. The image picks the version for the loader.
 
 Port 8110 stays inside Docker on purpose. [Reverse proxy](Reverse-proxy) shows how to publish it safely.
 
