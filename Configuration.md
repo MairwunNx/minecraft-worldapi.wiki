@@ -19,6 +19,7 @@ A misspelled key is an error rather than a silent default. A failed reload keeps
 | `panel` | The panel's public address for links in game, and item icons |
 | `scripts` | Java scripts, off by default |
 | `database` | SQLite, PostgreSQL, or MySQL and MariaDB |
+| `metrics` | `false` turns bStats off for WorldAPI; Paper only |
 
 ## A public site
 
