@@ -31,7 +31,7 @@ The game runs a server for every dedicated server and for every singleplayer wor
 | `ws/` | The WebSocket hub: per-client outboxes. State topics coalesce, event topics drop the oldest |
 | `stats/` | Statistics from live players and the stats files, leaderboards, aggregates |
 | `store/` | Event history, sessions, audit log, experience: Exposed over HikariCP on SQLite, PostgreSQL, or MySQL/MariaDB. Writes queue on one thread, and reads wait for the writes queued before them |
-| `extensions/` | Other plugins' data: the expansion API's host, which also finds expansions in `META-INF/services` (see [Expansions](Expansions)), and the namespaces clients read (see [Extensions](Extensions)) |
+| `extensions/` | Other plugins' data: the host of both expansion APIs, which also finds expansions in `META-INF/services`, Kotlin objects included (see [Expansions](Expansions)), the schemas of their records, and the namespaces clients read (see [Extensions](Extensions)) |
 | `plan/` | The section on Plan's pages. Its classes load only when Plan is enabled |
 | `commands/` | The command catalog behind `GET /server/commands`: `CommandCatalog` in `core` searches and caches commands without game imports, and `PaperCommands` reads them from Paper's command map, Brigadier wrappers included |
 | `tokens/`, `command/` | Issued tokens (stored as SHA-256), the in-game menus, `/worldapi` |
@@ -44,7 +44,7 @@ The game runs a server for every dedicated server and for every singleplayer wor
 - Visitors never get coordinates, inventories, addresses, or chat. A new topic or field declares its privacy, and `Visibility` strips it.
 - Vanished players look offline to every client without `players:moderate`.
 - One endpoint list feeds both the router and the OpenAPI document, and a test fails when the committed `docs/openapi.json` falls behind.
-- The expansion API only grows within a major version: a new interface method comes with a default, and nothing changes meaning. Its classes ship in WorldAPI's jar unrelocated.
+- The expansion API only grows within a major version: a new method comes with a default, and nothing changes meaning. API 2 lives in `com.mairwunnx.worldapi.expansion.v2`, and API 1 stays beside it for plugins built against it. Its classes ship in WorldAPI's jar unrelocated.
 
 ## Why the build looks this way
 

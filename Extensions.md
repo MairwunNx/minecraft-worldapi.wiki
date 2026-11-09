@@ -1,6 +1,6 @@
 Other plugins share their data through WorldAPI: resources clients read and events they subscribe to, each plugin under a namespace of its own, like `mobosses` for Mo’Bosses. The plugin stays the source of truth. WorldAPI reads a resource when a client asks and keeps none of it. It records only the events the plugin marks `recorded`, in the event history like its own.
 
-This page is for clients. To share your own plugin's data, use the [expansion API](Expansions), a small Java library on Maven Central.
+This page is for clients. To share your own plugin's data, use the [expansion API](Expansions), a small library on Maven Central for Kotlin and Java.
 
 ## Reading it as a client
 
@@ -9,14 +9,15 @@ This page is for clients. To share your own plugin's data, use the [expansion AP
 | `GET /extensions` | `server:read` | Other plugins’ data: their namespaces, resources, and event topics |
 | `GET /extensions/{namespace}/{path}` | `server:read` | One resource of a plugin, read from the plugin as it is now |
 
-- `GET /extensions` lists the namespaces, with their resources and topics, that the client may see.
-- `GET /extensions/{namespace}/{path...}` reads one resource, like `/extensions/mobosses/players/Steve`, straight from the plugin. Query parameters pass through to it, and each resource describes its own.
+- `GET /extensions` lists the namespaces, with their resources and topics, that the client may see. For a plugin on API 2 of the expansion API, each resource lists its `params` (name, `in` the path or the query, kind, bounds, fallback, and choices) and `returns`, the shape of its answer, and each topic its `data`, all as JSON Schema where it's a shape.
+- `GET /extensions/{namespace}/{path...}` reads one resource, like `/extensions/mobosses/players/Steve`, straight from the plugin. Query parameters pass through to it. A value that doesn't fit a declared parameter answers 400, and an unknown player 404.
+- A plugin's places, in answers and events alike, reach only clients that may see coordinates.
 - A plugin answers 400 for a bad request and 404 for something that isn't there. When it fails or takes longer than 10 seconds, WorldAPI answers 502.
 - The [MCP server](MCP) reads the same through its `list_extensions` and `read_extension` tools.
 
 ## Events
 
-Each becomes the topic `ext.<namespace>.<event>`, like `ext.mobosses.boss.killed`. Subscribe to it on the [WebSocket](WebSocket) like any topic, and `GET /events?type=ext.mobosses.boss.killed` returns the recorded ones. Their data loses `location`, `position`, and the other coordinate keys for visitors unless `privacy.anonymous.coordinates` is on, as with WorldAPI's own topics.
+Each becomes the topic `ext.<namespace>.<event>`, like `ext.mobosses.boss.killed`. Subscribe to it on the [WebSocket](WebSocket) like any topic, and `GET /events?type=ext.mobosses.boss.killed` returns the recorded ones. Their data loses `location`, `position`, the other coordinate keys, and every place the plugin declared for visitors unless `privacy.anonymous.coordinates` is on, as with WorldAPI's own topics. An event that names a vanished player, anywhere in its data, reaches only clients with `players:moderate`.
 
 ## Privacy
 
