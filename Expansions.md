@@ -173,6 +173,7 @@ An event goes out only through the field that declared it, and only with its own
 - A path takes a parameter by name, like `{player}`. A query takes it through `query(...)` on the resource.
 - Read it with `req[limit]` in Kotlin or `req.get(limit)` in Java. WorldAPI checks every query parameter before your handler runs, so a bad value answers 400 even when you skip it, and a player nobody knows answers 404.
 - `GET /extensions` lists each resource's parameters with their kinds, bounds, and choices, so descriptions stay plain text.
+- A parameter is declared once, and every resource and action that lists it shares its declaration. One that needs it otherwise says so on itself, since API 2.1: `.query(limit).orElse(limit, 3).between(limit, 1, 10)` for a smaller board, `.required(type)` for one that can't do without it.
 
 ## Resources
 
