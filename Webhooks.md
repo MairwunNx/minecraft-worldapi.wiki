@@ -144,7 +144,7 @@ The presets in game and in the panel:
 
 Sampled topics, the values the WebSocket sends every few ticks (`player.move`, `player.health`, `player.inventory`, `world.time`, `world.weather`, `server.performance`), would flood a channel, so a webhook can't take them at all. Players' commands (`player.command`) come only when you name that topic yourself. A webhook takes at most 64 topics, and `*` and `player.*` cover many.
 
-A webhook gets a topic only when its permissions allow it, as a token's would. Chat needs `chat:read`, and `events.chat: true` in `config.yml`, which records chat at all. `player.command` needs `logs:read`. Topics with places, such as deaths, keep their coordinates only with `players:private`. Positions alone never reach a webhook without it.
+A webhook gets a topic only when its permissions allow it, as a token's would. Chat needs `chat:read`, and `events.chat: true` in `config.yml`, which records chat at all. `player.command` needs `logs:read`, and so do private messages, `player.whisper`, which only a webhook that names them gets: `*` leaves them out. Topics with places, such as deaths, keep their coordinates only with `players:private`. Positions alone never reach a webhook without it.
 
 A chat service gets a message only for events worth one: a saved world or an unknown status says nothing. Topics without a message of their own come as “player.fish: Steve”.
 

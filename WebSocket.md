@@ -44,7 +44,8 @@ ws.onmessage = (message) => {
 | `player.join`, `player.leave`, `player.kick` | Someone joins, leaves, or gets kicked. Snapshot: who's online |
 | `player.death`, `player.respawn` | Deaths with the message, cause, and killer, and respawns with the bed or anchor |
 | `player.advancement` | An advancement with its title and frame (`task`, `goal`, `challenge`) |
-| `player.chat` | Chat messages, only when `events.chat` is on, `chat:read` only |
+| `player.chat` | Chat messages, only when `events.chat` is on, `chat:read` only. `channel` is `public`, or `local` with `heard` when a chat plugin kept a line to some players (Paper) |
+| `player.whisper` | Private messages (`/msg`, `/r`), only when `events.whispers` is on, `logs:read` only, never anonymous |
 | `player.command` | Commands players run, `logs:read` only |
 | `player.move` | Positions, at most once a second per player, only when they moved. Hidden from visitors by default |
 | `player.health`, `player.damage` | Health with its maximum, food, absorption, active effects, and whether the player is frozen, when any of them change. Damage with its cause, at most four a second |

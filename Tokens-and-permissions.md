@@ -51,7 +51,7 @@ A token or an account lists permissions and groups. Four groups come ready. Chan
 | `players:read` | Players, statistics, advancements, sessions, and leaderboards |
 | `players:private` | Coordinates, inventories, ender chests, containers, and death places |
 | `events:read` | The event history and the live feed |
-| `chat:read` | Chat in the history and the live feed |
+| `chat:read` | Chat in the history and the live feed. Private messages need `logs:read` |
 | `logs:read` | The console, players' commands, and files under `logs/` |
 | `system:read` | The host: memory, swap, disk, CPU, and container limits |
 | `world:write` | Time, weather, rules, the border, blocks, containers, entities, explosions, lightning, sounds, particles |

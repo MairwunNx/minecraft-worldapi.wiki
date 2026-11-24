@@ -12,7 +12,7 @@ A misspelled key is an error rather than a silent default. A failed reload keeps
 | `rateLimit` | Requests per minute for visitors (per IP) and for tokens (per token) |
 | `privacy` | Whether visitors see coordinates, inventories, IP addresses, and chat, all off by default |
 | `websocket` | Client limits, queue size, sampling intervals, and the topics open to visitors |
-| `events` | Chat recording, off by default, and how many days to keep history (0 keeps it forever) |
+| `events` | Chat recording and private messages' (`whispers`, with the commands that send them), both off by default, and how many days to keep history (0 keeps it forever). See [Events](API-Events#chat-and-private-messages) |
 | `webhooks` | Webhooks to chat services and your own URLs, and whether they may reach your network: see [Webhooks](Webhooks) |
 | `extensions` | Other plugins' data, and what of it visitors must not see anyway |
 | `limits` | Caps on page size, fills, area reads, the undo journal, spawns, removals, search radii, file reads, backups, and more |
