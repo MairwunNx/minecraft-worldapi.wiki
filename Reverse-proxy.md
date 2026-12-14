@@ -39,11 +39,9 @@ location /worldapi/ {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto https;
     proxy_set_header X-Forwarded-Prefix /worldapi;
-    client_max_body_size 512m;                  # file uploads, as limits.maxUploadBytes
+    client_max_body_size 512m;                  # file uploads, see below
 }
 ```
-
-nginx takes 1 MiB per request unless you raise `client_max_body_size`, so a jar or a zip sent to `PUT /files/upload` would stop at the proxy with 413. Caddy has no such limit.
 
 **Docker Compose**, the whole server with Caddy in front. Only 25565 and the web ports face the internet, and 8110 stays on the compose network:
 
@@ -70,6 +68,20 @@ services:
 volumes:
   caddy:
 ```
+
+## Uploads past the proxy
+
+`PUT /files/upload` sends a whole file in one request, up to `limits.maxUploadBytes` (512 MiB) in WorldAPI's `config.yml`. A proxy in front may stop it earlier and answer 413 itself, before WorldAPI sees anything. Set the proxy's limit to what you want to upload, at most WorldAPI's own:
+
+| Proxy | Limit by default | Where to change it |
+|---|---|---|
+| nginx | 1 MiB | `client_max_body_size 512m;` in the `location` that serves WorldAPI, as above, so the rest of the site keeps its limit. It also works in `server` or `http`. Check with `nginx -t`, then apply with `nginx -s reload`, or `docker compose exec nginx nginx -s reload` in Docker. `0` turns the check off |
+| Caddy | none | `request_body { max_size 512MB }` inside `handle_path /worldapi/*` sets one, if you want it |
+| Traefik | none | The `buffering` middleware's `maxRequestBodyBytes` sets one |
+| Apache | 1 GiB | `LimitRequestBody 536870912` in the `<Location>` that proxies WorldAPI, then `apachectl graceful` |
+| Cloudflare, Tunnel included | 100 MB on Free and Pro, 200 MB on Business | The plan. A bigger file has to go around Cloudflare, or come through `POST /files/fetch` |
+
+To take less than 512 MiB, lower `limits.maxUploadBytes` in WorldAPI too, so the answer says which limit it hit.
 
 ## 3. Point the panel's links at it
 

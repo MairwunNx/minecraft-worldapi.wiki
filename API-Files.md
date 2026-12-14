@@ -138,7 +138,7 @@ curl -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/octe
 | `dryRun` | Check everything and answer what the upload would do, writing nothing |
 | `force` | Write a text config even when it doesn't parse |
 
-An upload takes up to `limits.maxUploadBytes` (512 MiB), whatever `http.maxBodyBytes` says, and a bigger one answers 413 `too_large`. Behind nginx, raise its `client_max_body_size` too, as [Reverse proxy](Reverse-proxy) shows.
+An upload takes up to `limits.maxUploadBytes` (512 MiB), whatever `http.maxBodyBytes` says, and a bigger one answers 413 `too_large`. Behind a reverse proxy, its own limit counts too: nginx stops at 1 MiB unless you raise it. [Reverse proxy](Reverse-proxy#uploads-past-the-proxy) shows where to change it.
 
 ### Text and binary files
 
@@ -179,10 +179,11 @@ The files unpack beside the folder first. A new folder then appears whole, and i
 
 `extract`, `createFolders`, `expectedSha256`, and `force` work as for an upload. There's no dry run: it would download for nothing.
 
-- Only `https://` addresses. An address that names or resolves to this machine or a private network, like `127.0.0.1`, `10.0.0.5`, or a cloud's metadata service, answers 400 `address_refused`, so a token can't reach what sits behind the server. These are the rules webhooks follow, and `webhooks.allowPrivateAddresses` doesn't loosen them here.
+- `http://` and `https://` addresses. `files.fetch.httpsOnly: true` in `config.yml` takes `https://` alone.
+- An address that names or resolves to this machine or a private network, like `127.0.0.1`, `192.168.1.10`, or a cloud's metadata service, answers 400 `address_refused`, so a token can't reach what sits behind the server. To fetch from your own network, such as a NAS at home, set `files.fetch.privateAddresses: true`: then anyone with `files:write` can also read what those machines serve. `webhooks.allowPrivateAddresses` doesn't count here.
 - WorldAPI follows up to 5 redirects and checks each one the same way before it connects.
 - A download may take 5 minutes (504 `fetch_timeout`) and `limits.maxUploadBytes`. A source that answers an error, or breaks off, answers 502 `fetch_failed`.
-- Give `sha256` when you know it, and a download that doesn't match is thrown away. Modrinth lists SHA-1 and SHA-512 but not SHA-256, so for its files HTTPS to its CDN vouches for what arrives.
+- Give `sha256` when you know it, and a download that doesn't match is thrown away. Modrinth lists SHA-1 and SHA-512 but not SHA-256, so for its files HTTPS to its CDN vouches for what arrives. Over plain `http://`, a `sha256` is the only proof that nobody changed the file on the way.
 
 WorldAPI checks the path and your permissions before it downloads a byte, so a jar without `host:execute` never leaves the source. The answer's `source` names the address after redirects and the `contentType` it sent.
 
