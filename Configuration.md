@@ -72,6 +72,21 @@ webhooks:
 | `limits.maxReadBlocks` | 32768 | Blocks one area read (`GET /worlds/{world}/blocks`) may cover. It runs on the server thread, so a bigger box costs a longer tick |
 | `limits.undoBlocks` | 262144 | Blocks the undo journal keeps in memory until the server stops, across every change. The oldest changes drop out first. 0 keeps none, and nothing can be undone |
 
+## Limits for files
+
+[Files](API-Files) explains what each of these does to a call.
+
+| Key | Default | What it caps |
+|---|---|---|
+| `limits.maxReadChars` | 262144 | Characters one `/files/read` answer holds. Longer files read in pages |
+| `limits.fileBackups` | 10 | Earlier versions WorldAPI keeps of each file it changed |
+| `limits.searchFiles` | 20000 | Files one `GET /files/search` looks at |
+| `limits.searchBytes` | 268435456 | Bytes one search reads, 256 MiB |
+| `limits.searchFileBytes` | 8388608 | A file larger than this, 8 MiB, isn't grepped |
+| `limits.maxBackupBytes` | 8388608 | A text file up to this size goes to the backups before `POST /files/operations` deletes or replaces it. A larger one goes for good |
+| `limits.maxCopyBytes` | 1073741824 | Bytes one copy may take, 1 GiB, a folder counted whole |
+| `limits.maxDownloadBytes` | 1073741824 | Bytes one `GET /files/download` sends, 1 GiB, a folder counted whole before the first byte |
+
 ## Database
 
 WorldAPI keeps the event history, play sessions, the audit log, experience totals, and panel accounts in a database. By default that's SQLite in `plugins/WorldAPI/worldapi.db` (`world/worldapi/worldapi.db` on a mod server), which needs no setup. A singleplayer world always uses SQLite in its own save, `saves/<world>/worldapi/`, whatever this section says.

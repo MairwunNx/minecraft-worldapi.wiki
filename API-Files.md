@@ -3,6 +3,7 @@
 | Endpoint | Permission | What it does |
 |---|---|---|
 | `GET /files` | `files:read` | List a folder of the server |
+| `GET /files/download` | `files:read` | Download a file as it is, or folders and several files as a zip |
 | `POST /files/edit` | `files:write` | Replace exact text in a file |
 | `GET /files/read` | `files:read` | Read a text file in pages of numbered lines, or grep it |
 | `POST /files/operations` | `files:write` | Move, rename, copy, or delete files and folders, and make folders |
@@ -11,7 +12,7 @@
 | `PUT /files/write` | `files:write` | Create a file or replace it whole |
 | `GET /server/configs` | `files:read` | Where the server's and each plugin's configs are |
 
-`GET /files`, `GET /files/read`, and `GET /files/search` also take `logs:read` instead of `files:read`, for files under `logs/`.
+`GET /files`, `GET /files/read`, `GET /files/search`, and `GET /files/download` also take `logs:read` instead of `files:read`, for files under `logs/`.
 
 ## Reading
 
@@ -86,7 +87,30 @@ Folders under `logs/` open only with `logs:read`, the rest only with `files:read
 
 ## Text and binary files
 
-Any text file reads, whatever its name: `.env`, a plugin's `.db` export, a script. A binary file, one with a NUL byte in its first 8 KiB like a jar, a region file, or `level.dat`, answers 400 `binary_file` with its size, since it has no lines to show.
+Any text file reads, whatever its name: `.env`, a plugin's `.db` export, a script. A binary file, one with a NUL byte in its first 8 KiB like a jar, a region file, or `level.dat`, answers 400 `binary_file` with its size, since it has no lines to show. Download it instead.
+
+## Downloading
+
+`GET /files/download` hands you files to keep: one file as it is, or a folder, or several, as a zip.
+
+| Parameter | What it does |
+|---|---|
+| `path` | A file or folder. Repeat it for several, up to 50: `?path=world&path=server.properties`. The server folder when absent |
+| `name` | A glob relative to each `path`, as in “Searching”: only matching files go in, and empty folders stay out |
+
+One `path` naming a file comes byte for byte as `application/octet-stream`, with its name in `Content-Disposition` and its SHA-256 in hex in `X-SHA256`, the same hash `/files/read` gives:
+
+```sh
+curl -OJ -H "Authorization: Bearer $TOKEN" "$API/files/download?path=world/level.dat"
+```
+
+Anything else comes as a zip (`application/zip`), written as WorldAPI reads, never held whole in memory. Windows Explorer, macOS, and Linux (`unzip`, `bsdtar`) open it without extra programs. Entries keep their paths relative to the server folder, like `world/region/r.0.0.mca`, and their modification times. Region files, jars, and other compressed files go in as they are, so a world zips fast.
+
+The zip holds only what you could read one by one: `logs/` with `logs:read`, the rest with `files:read`, and nothing WorldAPI never shares. Asking for a closed path itself answers 403, as `/files/read` does.
+
+WorldAPI counts the size before it sends a byte. Over `limits.maxDownloadBytes` (1 GiB) or 200,000 files, it answers 413 `too_large` with the size it found: narrow `path`, pick files with `name`, or raise the limit. Nothing to send, such as a `name` that matches no file, answers 404.
+
+A running server writes a world's files as it goes, so a world copied mid-save can come out torn. Call `POST /server/save` first, which needs `server:control`, then download the world.
 
 ## Writing
 
