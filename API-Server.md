@@ -13,6 +13,7 @@ The server as a whole: its version and load, the host, plugins, the console, and
 | `GET /server/restart` | `server:read` | Whether a restart or stop is pending, and when |
 | `DELETE /server/restart` | `server:control` | Call off a pending restart or stop |
 | `POST /server/save` | `server:control` | Save every world, and player data |
+| `POST /server/shell` | `host:execute` | Run a shell command in the server folder, when `shell.enabled` allows it |
 | `POST /server/stop` | `server:control` | Stop the server after a countdown in chat |
 | `GET /server/stop` | `server:read` | Whether a restart or stop is pending, and when |
 | `DELETE /server/stop` | `server:control` | Call off a pending restart or stop |
@@ -50,6 +51,20 @@ The server as a whole: its version and load, the host, plugins, the console, and
   {"total":214,"results":[{"query":"home","commands":[{"name":"home","aliases":["homes"],"source":"Essentials","description":"Teleport to your home","usage":"/home [player:][name]"}]},{"query":"tpa","commands":[…]}]}
   ```
 - `POST /server/commands` runs as the console, which may run every command: it changes the world, players, and the server like an operator would. Every call goes to the audit log with the full command. A command that names a `worldapi.*` permission node gets 403 `protected_permission`: change WorldAPI's own permissions in game or in your permissions plugin.
+- `POST /server/shell` runs a command on the host, in the server folder: check the disk, unpack an archive, run the server's own scripts. It takes `command`, `timeoutSeconds` (1–600, 60 by default), and `cwd`, a folder inside the server folder to start in. Two locks guard it: the `host:execute` permission, which only `owner` has, and `shell.enabled` in `config.yml`, off until you turn it on on the host (403 `shell_disabled` otherwise). Singleplayer worlds don't have it.
+
+  ```sh
+  curl -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+    -d '{"command":"df -h . && du -sh world","timeoutSeconds":30}' https://mc.example.com/api/v1/server/shell
+  ```
+
+  ```json
+  {"shell":"/bin/sh","exitCode":0,"output":"Filesystem  Size  Used Avail Use% Mounted on\n/dev/sda1   100G   41G   59G  41% /data\n3.2G\tworld\n","durationMs":184,"timedOut":false,"truncated":false}
+  ```
+
+  The command runs with `/bin/sh -c` on Linux and macOS, or `cmd.exe /c` on Windows (`shell` says which), as the user the server runs as. `output` holds stdout and stderr together, in the order they came, as a terminal shows them: up to 64 KiB, or the first and last 32 KiB with a note where the middle was cut, and `truncated`. WorldAPI's tokens in it are blanked, as in the console. stdin is closed, so a command that asks something reads nothing and goes on or fails: pass `-y` and the like. When time runs out, WorldAPI kills the command and every process it started, and answers with `timedOut` and no `exitCode`. Two commands run at once at most: a third gets 429 `shell_busy`. The audit log keeps every command in full, with its exit code and how long it ran.
+
+  `cwd` stays inside the server folder, like a path in [Files](API-Files), but the command itself doesn't: it reaches whatever the server's user may, WorldAPI's own folder included. It also sees the server's environment variables, so passwords passed to Docker as `environment` are in reach. In Docker, the command runs inside the container.
 - `GET /server/performance` breaks the same numbers down by world and adds tick percentiles, CPU, the most common entity types, and `jvm`: heap and non-heap memory, each memory pool, garbage collection per collector, threads, loaded classes, and direct buffers.
 - `GET /server/system` describes the host: load averages, memory and swap, the disk under the server folder, cgroup limits in a container, open files, resident memory, and the Java runtime. Linux fills in more than other systems.
 - `GET /server/plugins` lists the mods on Fabric and NeoForge, without the game and the loader themselves.

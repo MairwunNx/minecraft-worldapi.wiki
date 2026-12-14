@@ -14,6 +14,7 @@ WorldAPI hands out exactly what you allow and nothing more.
 - 🧾 **An audit log.** Every change goes to the server log and the database with the token's name, the endpoint, the target, and the result. Console commands and scripts are kept in full.
 - ⏱️ **The tick comes first.** Requests never block the server. When the server is too busy to answer in time, the request is cancelled before it touches the world, and the client gets `503`.
 - 🧑‍⚖️ **Java stays off.** Scripts are disabled by default, only `owner` has `code`, and blocked calls (processes, files, reflection) are refused before a script loads. That is a guard rail, not a sandbox: give `code` only to people you'd give SSH.
+- 🐚 **The shell stays off.** `POST /server/shell` runs commands on the host, so it needs both `host:execute`, which only `owner` has, and `shell.enabled` in `config.yml`, which the API can't reach: only someone on the host turns it on. A command sees what the server's user sees, environment variables included, so give `host:execute` only to people you'd give SSH. Every command lands in the audit log in full, without tokens.
 
 ## AI agents
 

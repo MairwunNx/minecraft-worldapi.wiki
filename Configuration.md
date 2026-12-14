@@ -19,6 +19,7 @@ A misspelled key is an error rather than a silent default. A failed reload keeps
 | `files` | Files `/files` and the panel never show, read, or write, as glob patterns in `hidden` (see [Files](API-Files#hiding-more)), and in `fetch` where `POST /files/fetch` may download from: `httpsOnly` (off) and `privateAddresses` (off), see [Files](API-Files#from-the-internet) |
 | `panel` | The panel's public address for links in game, and item icons |
 | `scripts` | Java scripts, off by default |
+| `shell` | `enabled` lets `host:execute` tokens run shell commands with `POST /server/shell`, off by default. Only someone on the host can turn it on: see [Server](API-Server#notes) |
 | `database` | SQLite, PostgreSQL, or MySQL and MariaDB |
 | `metrics` | `false` turns bStats off for WorldAPI, Paper only |
 
