@@ -86,6 +86,9 @@ webhooks:
 | `limits.maxBackupBytes` | 8388608 | A text file up to this size goes to the backups before `POST /files/operations` deletes or replaces it. A larger one goes for good |
 | `limits.maxCopyBytes` | 1073741824 | Bytes one copy may take, 1 GiB, a folder counted whole |
 | `limits.maxDownloadBytes` | 2147483648 | Bytes one `GET /files/download` sends, 2 GiB, a folder counted whole before the first byte |
+| `limits.maxUploadBytes` | 536870912 | Bytes one `PUT /files/upload` or `POST /files/fetch` brings, 512 MiB |
+| `limits.maxExtractBytes` | 1073741824 | Bytes a zip uploaded with `extract` may unpack to, 1 GiB, counted as they come out |
+| `limits.maxExtractFiles` | 20000 | Files a zip uploaded with `extract` may hold |
 
 ## Database
 

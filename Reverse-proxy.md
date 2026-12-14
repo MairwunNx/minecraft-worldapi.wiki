@@ -39,8 +39,11 @@ location /worldapi/ {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto https;
     proxy_set_header X-Forwarded-Prefix /worldapi;
+    client_max_body_size 512m;                  # file uploads, as limits.maxUploadBytes
 }
 ```
+
+nginx takes 1 MiB per request unless you raise `client_max_body_size`, so a jar or a zip sent to `PUT /files/upload` would stop at the proxy with 413. Caddy has no such limit.
 
 **Docker Compose**, the whole server with Caddy in front. Only 25565 and the web ports face the internet, and 8110 stays on the compose network:
 

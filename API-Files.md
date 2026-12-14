@@ -7,9 +7,11 @@
 | `POST /files/edit` | `files:write` | Replace exact text in a file |
 | `GET /files/read` | `files:read` | Read a text file in pages of numbered lines, or grep it |
 | `POST /files/operations` | `files:write` | Move, rename, copy, or delete files and folders, and make folders |
+| `POST /files/fetch` | `files:write` | Download a file from the internet into the server folder |
 | `GET /files/search` | `files:read` | Find files by name or text across the server folder |
 | `POST /files/set` | `files:write` | Set values in a YAML, .properties, or JSON config by dotted path |
 | `PUT /files/write` | `files:write` | Create a file or replace it whole |
+| `PUT /files/upload` | `files:write` | Upload a file as it is, or a zip to unpack into a folder |
 | `GET /server/configs` | `files:read` | Where the server's and each plugin's configs are |
 
 `GET /files`, `GET /files/read`, `GET /files/search`, and `GET /files/download` also take `logs:read` instead of `files:read`, for files under `logs/`.
@@ -111,6 +113,82 @@ The zip holds only what you could read one by one: `logs/` with `logs:read`, the
 WorldAPI counts the size before it sends a byte. Over `limits.maxDownloadBytes` (2 GiB) or 200,000 files, it answers 413 `too_large` with the size it found: narrow `path`, pick files with `name`, or raise the limit. Nothing to send, such as a `name` that matches no file, answers 404.
 
 A running server writes a world's files as it goes, so a world copied mid-save can come out torn. Call `POST /server/save` first, which needs `server:control`, then download the world.
+
+## Uploading
+
+`PUT /files/upload` puts a file you have into the server folder: a jar, a data pack, an image, a folder of configs. `POST /files/fetch` has WorldAPI download one itself, such as a plugin from Modrinth, so your agent doesn't pass it through.
+
+### From the request
+
+The body is the file's bytes as `application/octet-stream`, and the settings go in the query:
+
+```sh
+curl -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/octet-stream" \
+  --data-binary @Chunky-1.4.jar "$API/files/upload?path=plugins/Chunky.jar&overwrite=true"
+```
+
+| Parameter | What it does |
+|---|---|
+| `path` | Where the file goes. With `extract`, the folder the zip unpacks into |
+| `overwrite` | Replace a file that's there. Without it, a file in the way answers 409 `file_exists`. A folder in the way always does |
+| `sha256` | The SHA-256 the body must have, in hex. A body that doesn't match answers 400 `sha256_mismatch`, and nothing is written |
+| `expectedSha256` | The `sha256` of the file there now, from `/files/read`: the upload fails with 409 `file_changed` when someone changed it since |
+| `extract` | The body is a zip: unpack it into the folder `path` (see “Zips” below) |
+| `createFolders` | Make the folders on the way to `path` instead of answering 400 `folder_not_found` |
+| `dryRun` | Check everything and answer what the upload would do, writing nothing |
+| `force` | Write a text config even when it doesn't parse |
+
+An upload takes up to `limits.maxUploadBytes` (512 MiB), whatever `http.maxBodyBytes` says, and a bigger one answers 413 `too_large`. Behind nginx, raise its `client_max_body_size` too, as [Reverse proxy](Reverse-proxy) shows.
+
+### Text and binary files
+
+What the upload holds decides how it's written:
+
+- **Text**, valid UTF-8 without a NUL byte, up to `limits.maxBackupBytes` (8 MiB), goes through what `PUT /files/write` does. Its syntax is checked by its extension, as in [“The syntax check”](#the-syntax-check), the previous version goes to the backups, and the answer shows the `diff` with `text: true`. `ops.json` and the other lists go through the server.
+- **Anything else**, like a jar, an image, or a world file, is written beside the target under a temporary name and moved into place at once, so the server never sees half a file. It replaces the old file without a copy: there's nothing to diff, and a jar you replaced is one download away.
+
+The answer carries the `path`, the `size`, and the `sha256` of what arrived, and `apply` says how the change takes effect: a plugin's or a mod's jar needs a restart, and a data pack `minecraft:reload`.
+
+### Zips
+
+With `extract=true`, the body is a zip that WorldAPI unpacks into the folder `path`, made when missing. That's how a data pack or a plugin's folder of configs goes in at once:
+
+```sh
+curl -X PUT -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/octet-stream" \
+  --data-binary @my-pack.zip "$API/files/upload?path=world/datapacks/my-pack&extract=true"
+```
+
+WorldAPI checks every entry before it writes anything:
+
+- An entry that would land outside the folder, through `..`, an absolute path, or a drive letter like `C:`, answers 400 `unsafe_entry`. This stops the “zip slip” trick of overwriting files elsewhere.
+- Each file must be one a write may make: not under `logs/`, not in WorldAPI's folder or `files.hidden`, not a list the server keeps in memory. A program inside needs `host:execute`, and `ops.json` or `permissions.yml` `server:console`, as if you uploaded it alone.
+- A file already there stays unless `overwrite`: the answer names the first few. With `overwrite`, the text of each file it replaces goes to the backups.
+- A config inside is parsed as a text upload would be, and `force` lets a broken one through.
+- At most `limits.maxExtractFiles` files (20,000) and `limits.maxExtractBytes` (1 GiB) unpacked. WorldAPI counts the bytes as they come out too, since a zip can claim sizes it doesn't keep, and past either limit it answers 413 `too_large` and writes nothing.
+
+The files unpack beside the folder first. A new folder then appears whole, and in one that exists, each file replaces its old one at once. `__MACOSX/` and `.DS_Store`, which macOS adds to every zip, stay out. The answer's `extracted` counts the `files`, the `folders` made, and the `bytes`, and lists the `paths` and what it `replaced`.
+
+### From the internet
+
+`POST /files/fetch` takes the same settings as JSON, with the address in `url`:
+
+```json
+{ "url": "https://cdn.modrinth.com/data/fALzjamp/versions/abc/Chunky-1.4.jar",
+  "path": "plugins/Chunky.jar", "overwrite": true }
+```
+
+`extract`, `createFolders`, `expectedSha256`, and `force` work as for an upload. There's no dry run: it would download for nothing.
+
+- Only `https://` addresses. An address that names or resolves to this machine or a private network, like `127.0.0.1`, `10.0.0.5`, or a cloud's metadata service, answers 400 `address_refused`, so a token can't reach what sits behind the server. These are the rules webhooks follow, and `webhooks.allowPrivateAddresses` doesn't loosen them here.
+- WorldAPI follows up to 5 redirects and checks each one the same way before it connects.
+- A download may take 5 minutes (504 `fetch_timeout`) and `limits.maxUploadBytes`. A source that answers an error, or breaks off, answers 502 `fetch_failed`.
+- Give `sha256` when you know it, and a download that doesn't match is thrown away. Modrinth lists SHA-1 and SHA-512 but not SHA-256, so for its files HTTPS to its CDN vouches for what arrives.
+
+WorldAPI checks the path and your permissions before it downloads a byte, so a jar without `host:execute` never leaves the source. The answer's `source` names the address after redirects and the `contentType` it sent.
+
+### Permissions and the audit log
+
+Uploads and fetches need `files:write`, and a program, like a jar in `plugins/`, needs `host:execute` on top. Only `owner` has both by default. Each upload leaves a line in the audit log with the path, the size, and the SHA-256, and a fetch adds its address without the query, which may hold a key. A dry run leaves none.
 
 ## Writing
 
