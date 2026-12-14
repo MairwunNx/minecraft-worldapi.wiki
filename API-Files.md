@@ -5,6 +5,7 @@
 | `GET /files` | `files:read` | List a folder of the server |
 | `POST /files/edit` | `files:write` | Replace exact text in a file |
 | `GET /files/read` | `files:read` | Read a text file in pages of numbered lines, or grep it |
+| `POST /files/operations` | `files:write` | Move, rename, copy, or delete files and folders, and make folders |
 | `GET /files/search` | `files:read` | Find files by name or text across the server folder |
 | `POST /files/set` | `files:write` | Set values in a YAML, .properties, or JSON config by dotted path |
 | `PUT /files/write` | `files:write` | Create a file or replace it whole |
@@ -91,11 +92,11 @@ Any text file reads, whatever its name: `.env`, a plugin's `.db` export, a scrip
 
 Writing needs `files:write`, which only the `owner` group has unless you add it elsewhere. Any file takes text, whatever its extension.
 
-Programs run as code on the host: jars, classes, and `.sh`, `.bat`, `.cmd`, `.ps1`, `.exe`, `.so`, `.dll`, and `.dylib` files, in any letter case. Writing one needs `host:execute` on top, which also only `owner` has, and without it the write answers 403 `missing_scope`. `/files/read` then says `writable: false` with the reason.
+Programs run as code on the host: jars, classes, and `.sh`, `.bat`, `.cmd`, `.ps1`, `.exe`, `.so`, `.dll`, and `.dylib` files, in any letter case. Writing one, or moving, copying, or deleting one, needs `host:execute` on top, which also only `owner` has, and without it the write answers 403 `missing_scope`. `/files/read` then says `writable: false` with the reason.
 
 - `POST /files/edit` replaces exact text. Each `oldText` must be found once unless `replaceAll`, and either all edits apply or none. An edit that misses shows the closest text and what differs, as [below](#when-an-edit-misses).
 - `POST /files/set` sets keys by dotted path in YAML (comments kept), `.properties` (only the lines it sets change), or JSON. `null` removes a key.
-- `PUT /files/write` replaces a file whole or creates one.
+- `PUT /files/write` replaces a file whole or creates one. A new file's folder must exist, or it answers `400 folder_not_found`. Add `"createFolders": true` to make the folders on the way.
 
 Send the `sha256` from `/files/read` as `expectedSha256`, and a write fails with `409 file_changed` when someone changed the file since.
 
@@ -193,6 +194,68 @@ Two cases still write, and say so in `warnings`:
 
 - **`"force": true`** writes a result that doesn’t parse, such as a template with placeholders.
 - **A file already broken** before the change takes a change that doesn’t fix it yet, with `already invalid before this change at line N`. You can then fix a file one edit at a time, and the edit that fixes it answers without warnings. Some plugins write their own dialect: Plan’s `config.yml` isn’t valid YAML, so its edits always come with this warning.
+
+## Moving, copying, and deleting
+
+`POST /files/operations` moves, renames, copies, and deletes files and folders, and makes folders. It takes up to 50 operations and runs them in order:
+
+```json
+{ "operations": [
+  { "op": "mkdir", "path": "plugins/Plan/old" },
+  { "op": "move", "path": "plugins/Plan/config.yml", "to": "plugins/Plan/old/config.yml" },
+  { "op": "copy", "path": "world/datapacks/mine", "to": "world/datapacks/mine-copy" },
+  { "op": "delete", "path": "plugins/Plan/old", "recursive": true }
+] }
+```
+
+| Operation | What it does |
+|---|---|
+| `move` | Moves a file or a folder to `to`. A rename is a move within the same folder |
+| `copy` | Copies a file, or a folder with everything inside |
+| `delete` | Deletes a file, or a folder with `recursive: true` |
+| `mkdir` | Makes a folder and every folder on the way to it. A folder already there is fine |
+
+`to` is the new path itself, not a folder to put it in, and its folder must exist: put a `mkdir` first. A file already at `to` stays, and the operation answers `409 file_exists`, unless you send `overwrite: true`. A folder there always stays.
+
+The first failure stops the rest. The answer lists what `ran`, the operation that `failed` with its status and error, and what didn't run in `notRun`, so you can fix the cause and send the rest again:
+
+```json
+{ "ran": [{ "op": "mkdir", "path": "plugins/Plan/old", "files": 0, "folders": 1, "bytes": 0, "created": true, "note": "Made the folder." }],
+  "failed": { "op": "move", "path": "plugins/Plan/conifg.yml", "to": "plugins/Plan/old/config.yml", "status": 404,
+              "error": { "code": "file_not_found", "message": "No file or folder plugins/Plan/conifg.yml" } },
+  "notRun": [{ "op": "delete", "path": "plugins/Plan/old", "recursive": true }] }
+```
+
+When the first operation fails, nothing changed, and the call answers with its error, like any other write.
+
+Each operation that ran says how many `files` and `folders` it touched and their `bytes`, and carries `apply` when a rule knows its files, as for a write ([below](#how-a-change-takes-effect)). Deleting a plugin's jar says to restart, and copying a data pack says to run `minecraft:reload`. Each operation leaves its own line in the audit log, with its paths and what it did.
+
+### What can go back
+
+Before WorldAPI deletes a text file, or replaces one with `overwrite`, the file goes to `plugins/WorldAPI/backups/`, as before a write. The answer names the copy in `backup`. Folders, binary files, and files over `limits.maxBackupBytes` (8 MiB) go for good, and the answer says so with `permanent: true`.
+
+A copy takes up to `limits.maxCopyBytes` (1 GiB), everything inside a folder counted. A bigger one answers `400 too_large` before anything is copied. WorldAPI makes the copy beside `to` and puts it in place at once, so a copy that fails leaves nothing half done. Links aren't copied: a folder holding one answers `400 link_not_copied`.
+
+### What stays where it is
+
+While the server runs, these answer `409 in_use` with the reason, whether you delete, move, or overwrite them:
+
+| Path | Why |
+|---|---|
+| The server folder itself | Everything lives in it |
+| A world the server has loaded, and every folder holding one, like `world` and `world/dimensions` | The server reads and writes it every tick. What a world holds, like a region file or a data pack, can go |
+| `session.lock` | The running server holds a world's lock |
+| `plugins/`, `mods/`, `config/`, and `libraries/` as a whole | Every plugin, mod, config, or library at once. Their files and subfolders can go one by one |
+
+Stop the server, or use the host, to delete a world. A world the server hasn't loaded, like an old copy, can go.
+
+### Permissions
+
+Operations need `files:write` and keep the rules of a write. Both paths must be writable, and so must every file inside a folder: a folder that holds anything WorldAPI doesn't share, like a file `files.hidden` lists, answers `403 file_denied` and stays as it is. A copy's source only needs to be readable, so copying a log needs `logs:read`, while `logs/` itself stays as it is.
+
+- A program, moved, copied, deleted, or made by renaming a file to `.jar` or `.sh`, needs `host:execute` too.
+- Deleting, moving, or overwriting `ops.json` or `permissions.yml` needs `server:console`.
+- `ops.json`, `whitelist.json`, `banned-players.json`, and `banned-ips.json` stay where they are: the server keeps them in memory and would write them back. Change them with `/files/write`.
 
 ## What happens to a write
 
