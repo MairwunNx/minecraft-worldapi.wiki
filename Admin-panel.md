@@ -28,6 +28,22 @@ An owner or admin invites people from the Accounts page. The invite is a code th
 - Run `/worldapi admin` again: the code sets a new password for your account.
 - Or ask another admin: the Accounts page makes a reset code for any account.
 
+## Shell
+
+**Server → Console** gains a **Shell** tab for accounts with `host:execute`, which only `owner` has. It runs a command on the host, in the server folder or the folder you name inside it, and shows the output, the exit code, and how long the command took. ↑ and ↓ bring back the commands of this visit, and they stay until you close the panel.
+
+Commands run only while `shell.enabled: true` stands in WorldAPI's `config.yml`. Until someone on the host sets it and runs `/worldapi reload`, the tab says so and runs nothing. A command sees the server's environment variables and can't ask you anything: [Server](API-Server) explains the limits.
+
+![The Shell tab: a command, its output, and its exit code](images/shell.png)
+
+## Restarts
+
+**Restart** on the overview, or after a change in Files, counts down in chat. Once the countdown ends, the panel follows the server through each step: stopping, unavailable, loading, running. You can hide the window, and the panel tells you when the server is back.
+
+Then the window shows how the new run loaded: the time it took and the run before, the plugins that didn't enable, and warnings and errors by plugin. With `logs:read`, each plugin opens to its first lines. Your session survives the restart, so you stay signed in.
+
+![After a restart: the steps done, and the startup report](images/restart.png)
+
 ## Files
 
 **Setup → Files** shows the server folder as a file manager: the tree on the left, and on the right a folder, a file, or what a search found. The page follows your permissions: `files:read` opens everything but the logs, `logs:read` the `logs/` folder, and `files:write` adds the buttons that change things.

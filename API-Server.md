@@ -13,6 +13,7 @@ The server as a whole: its version and load, the host, plugins, the console, and
 | `GET /server/restart` | `server:read` | Whether a restart or stop is pending, and when |
 | `DELETE /server/restart` | `server:control` | Call off a pending restart or stop |
 | `POST /server/save` | `server:control` | Save every world, and player data |
+| `GET /server/shell` | `host:execute` | Whether shell commands run here, and their limits |
 | `POST /server/shell` | `host:execute` | Run a shell command in the server folder, when `shell.enabled` allows it |
 | `GET /server/startup` | `server:read` | How the server loaded: how long it took, plugins that didn't enable, and warnings and errors by source |
 | `POST /server/stop` | `server:control` | Stop the server after a countdown in chat |
@@ -79,6 +80,8 @@ The server as a whole: its version and load, the host, plugins, the console, and
   ```
 
   The command runs with `/bin/sh -c` on Linux and macOS, or `cmd.exe /c` on Windows (`shell` says which), as the user the server runs as. `output` holds stdout and stderr together, in the order they came, as a terminal shows them: up to 64 KiB, or the first and last 32 KiB with a note where the middle was cut, and `truncated`. WorldAPI's tokens in it are blanked, as in the console. stdin is closed, so a command that asks something reads nothing and goes on or fails: pass `-y` and the like. When time runs out, WorldAPI kills the command and every process it started, and answers with `timedOut` and no `exitCode`. Two commands run at once at most: a third gets 429 `shell_busy`. The audit log keeps every command in full, with its exit code and how long it ran.
+
+  `GET /server/shell` answers `enabled` (the `shell.enabled` key), `shell`, `defaultTimeoutSeconds`, `maxTimeoutSeconds`, and `maxRunning`, so a client knows before it sends a command. The panel's Shell tab reads it.
 
   `cwd` stays inside the server folder, like a path in [Files](API-Files), but the command itself doesn't: it reaches whatever the server's user may, WorldAPI's own folder included. It also sees the server's environment variables, so passwords passed to Docker as `environment` are in reach. In Docker, the command runs inside the container.
 - `GET /server/performance` breaks the same numbers down by world and adds tick percentiles, CPU, the most common entity types, and `jvm`: heap and non-heap memory, each memory pool, garbage collection per collector, threads, loaded classes, and direct buffers.
