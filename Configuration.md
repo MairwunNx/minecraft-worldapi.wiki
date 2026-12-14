@@ -16,6 +16,7 @@ A misspelled key is an error rather than a silent default. A failed reload keeps
 | `webhooks` | Webhooks to chat services and your own URLs, and whether they may reach your network: see [Webhooks](Webhooks) |
 | `extensions` | Other plugins' data, and what of it visitors must not see anyway |
 | `limits` | Caps on page size, fills, area reads, the undo journal, spawns, removals, search radii, file reads, backups, and more |
+| `files` | Files `/files` and the panel never show, read, or write, as glob patterns in `hidden`: see [Files](API-Files#hiding-more) |
 | `panel` | The panel's public address for links in game, and item icons |
 | `scripts` | Java scripts, off by default |
 | `database` | SQLite, PostgreSQL, or MySQL and MariaDB |

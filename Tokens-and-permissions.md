@@ -40,7 +40,7 @@ A token or an account lists permissions and groups. Four groups come ready. Chan
 |---|---|
 | `viewer` | Everything a site or a curious agent reads: the server, worlds, players with their places and inventories, events, chat |
 | `moderator` | `viewer`, plus the console log, the command catalog, player changes, kicks, bans, and the whitelist. It sees operators but can't make them |
-| `admin` | Everything but writing files and Java scripts, webhooks included |
+| `admin` | Everything but writing files, Java scripts, and programs on the host, webhooks included |
 | `owner` | Everything |
 
 ## Permissions
@@ -60,23 +60,26 @@ A token or an account lists permissions and groups. Four groups come ready. Chan
 | `server:console` | Console commands, the command catalog, and making operators. It reaches as far as `owner` |
 | `commands:read` | The command catalog: every command with its plugin, description, and usage, without running any |
 | `server:control` | Saving, restarting, stopping, and world seeds |
-| `files:read` | Server and plugin configs |
-| `files:write` | Changing them. Only `owner` has it unless you add it to a group |
+| `files:read` | Server files: configs, worlds, plugins, and every other file but WorldAPI's own and those in `files.hidden`. See [Files](API-Files) |
+| `files:write` | Changing server files. Only `owner` has it unless you add it to a group |
 | `tokens:manage` | Tokens, MCP connections, panel accounts, and the audit log |
 | `webhooks:manage` | Webhooks: making, changing, testing, and deleting them. A webhook gets only permissions its maker has |
 | `code` | Java scripts. Only `owner` has it |
+| `host:execute` | Code on the host: shell commands, and writing, moving, or deleting jars and other programs, with `files:write`. Only `owner` has it |
 
 Nobody hands out more than they have: an `admin` can't make an `owner` token. `GET /api/v1/auth/me` tells a client what its token comes to.
 
 `commands:read` came in 4.1.0. A config that lists its own groups gets it only where you add it. The default `moderator`, `admin`, and `owner` have it, while `viewer` and anonymous visitors don't. A monitoring token built on `viewer` stays as it was.
 
-`webhooks:manage` came in 4.3.0. WorldAPI gives it to `admin` and `owner` on its own while they list exactly what 4.2 shipped, and your config.yml stays as it is. If you changed either group, add `"webhooks:manage"` yourself. The default lines read:
+`webhooks:manage` came in 4.3.0. WorldAPI gives it to `admin` and `owner` on its own while they list exactly what 4.2 shipped, and your config.yml stays as it is. If you changed either group, add `"webhooks:manage"` yourself.
+
+`host:execute` came in 4.8.0. WorldAPI gives it to `owner` on its own while the group lists exactly what an earlier release shipped. `admin` never gets it. If you changed `owner`, add `"host:execute"` yourself. The default lines read:
 
 ```yaml
 auth:
   groups:
     admin: ["server:read", "players:read", "players:private", "events:read", "chat:read", "logs:read", "system:read", "world:write", "players:write", "players:moderate", "server:console", "commands:read", "server:control", "files:read", "tokens:manage", "webhooks:manage"]
-    owner: ["server:read", "players:read", "players:private", "events:read", "chat:read", "logs:read", "system:read", "world:write", "players:write", "players:moderate", "server:console", "commands:read", "server:control", "files:read", "files:write", "tokens:manage", "webhooks:manage", code]
+    owner: ["server:read", "players:read", "players:private", "events:read", "chat:read", "logs:read", "system:read", "world:write", "players:write", "players:moderate", "server:console", "commands:read", "server:control", "files:read", "files:write", "tokens:manage", "webhooks:manage", code, "host:execute"]
 ```
 
 Tokens from 2.x keep working: `read` means `viewer`, `write:world` and `write:players` mean `world:write` and `players:write`, and `admin` is the group.

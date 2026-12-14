@@ -11,7 +11,7 @@ Your server documents itself: `/api/v1/docs` shows every endpoint with every fie
 | [Players](API-Players) | Profiles, inventories, ender chests, effects, statistics, advancements, sessions, and moderation |
 | [Leaderboards](API-Leaderboards) | Presets, any vanilla statistic, and everyone's totals |
 | [Events](API-Events) | The event history and its search |
-| [Files](API-Files) | Server and plugin configs and logs |
+| [Files](API-Files) | Server files: configs, logs, and everything else in the server folder |
 | [Access control](API-Access-control) | Tokens, MCP connections, webhooks, groups, panel accounts, sign-in, and the audit log |
 | [WebSocket](WebSocket) | The live feed |
 | [Extensions](Extensions) | Other plugins' data |
