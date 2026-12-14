@@ -36,7 +36,7 @@ Send the `sha256` from `/files/read` as `expectedSha256`, and a write fails with
 
 - Every write keeps the previous version in `plugins/WorldAPI/backups/`, `limits.fileBackups` per file, and goes to the audit log with the lines added and removed.
 - The server and plugins read their configs at start or on their own reload command, so a change takes a restart or that reload.
-- `ops.json`, `whitelist.json`, `banned-players.json`, and `banned-ips.json` go through the server: WorldAPI reads the new content as the list it should become, adds and removes entries to match, and the server saves the file in its own format. Writing `ops.json` also needs `server:console`, as `PATCH /server/ops` does.
+- `ops.json`, `whitelist.json`, `banned-players.json`, and `banned-ips.json` go through the server: WorldAPI reads the new content as the list it should become, adds and removes entries to match, and the server saves the file in its own format. Writing `ops.json` or `permissions.yml` also needs `server:console`, as `PATCH /server/ops` does: Bukkit grants the nodes in `permissions.yml`, `worldapi.*` among them. Anything under `logs/` needs `logs:read`, however the path is spelled.
 
 ## Never shared, never written
 

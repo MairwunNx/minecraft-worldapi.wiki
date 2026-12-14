@@ -46,6 +46,6 @@ public class Welcome implements WorldApiScript {
 
 ## Limits
 
-Scripts see only Java and the Paper API (Bukkit, Paper, Adventure, and what their signatures expose). Before a script loads, WorldAPI checks its bytecode against `scripts.blockedApis`: processes, reflection, class loaders, native access, `System.exit`, environment variables, and the file system are blocked by default.
+Scripts see only Java and the Paper API (Bukkit, Paper, Adventure, and what their signatures expose). Before a script loads, WorldAPI checks its bytecode against `scripts.blockedApis`: processes, reflection and the method handles that define classes or call members by name, class loaders, native access, `System.exit`, environment variables, the file system, and the network are blocked by default. It's a guard rail, not a sandbox: `code` is as strong as a shell on the server.
 
 That is a guard rail, not a sandbox. Java has no way to fully contain code that runs in the same process: a script can still freeze the tick with an endless loop on the server thread, or do anything the Bukkit API allows, such as running console commands. Every script, run or loaded, goes to the audit log in full.

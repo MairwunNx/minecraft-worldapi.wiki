@@ -26,7 +26,7 @@ Every command needs `worldapi.admin`, which operators have.
 | `/worldapi admin [group]` | A code for the admin panel: your first account, or a new password for yours |
 | `/worldapi token create <name>` | Opens the token menu |
 | `/worldapi token list` | Every token with its permissions and expiry |
-| `/worldapi token revoke <name>` | Stops a token at once |
+| `/worldapi token revoke <name>` | Stops a token at once, open WebSocket connections included |
 | `/worldapi mcp <name> [group]` | An MCP connection for an AI agent, with a copy button per client, `viewer` unless you name a group |
 | `/worldapi webhook` | Your webhooks, and buttons to connect Discord, Slack, Telegram, Teams, or Google Chat: see [Webhooks](Webhooks) |
 | `/worldapi reload` | Applies `config.yml` without a restart |
