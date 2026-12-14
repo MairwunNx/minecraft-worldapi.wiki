@@ -14,13 +14,46 @@
 ## Reading
 
 1. `GET /server/configs` lists the configs that exist here.
-2. `GET /files?path=plugins/TAB` lists a folder.
+2. `GET /files?path=plugins/TAB` lists a folder, or a tree of it (see “Listing”).
 3. `GET /files/read?path=…` returns numbered lines as an editor shows them, `<number>\t<text>`:
    - 200 at a time from `offset`, and `nextOffset` reads on;
    - or the last `tail` lines;
    - or, with `grep` (text, or a regular expression with `regex=true`), the matching lines with `context` lines around each, `--` between groups.
 
 `totalLines` and `matches` count the whole file. A grep that runs past 5 seconds stops with 400 `grep_timeout`: pick a simpler pattern. Lines past 2000 characters are cut, an answer stops at `limits.maxReadChars`, and gzipped logs (`.log.gz`) read as text.
+
+## Listing
+
+`GET /files` lists one folder by default. Its query shapes the answer:
+
+| Parameter | What it does |
+|---|---|
+| `path` | The folder; the server folder when absent |
+| `depth` | Levels to open, 1–5. With 1, the folder alone |
+| `pattern` | A glob relative to `path`: only matching files show, and only the folders leading to them |
+| `collapseAt` | A subfolder with more entries than this stays closed, 50 by default |
+| `limit` | Entries per page, 1–1000, 200 by default |
+| `cursor` | The `nextCursor` of the previous page |
+
+Entries come in the order of a walk: a folder, then what it holds, folders before files, by name. Each says its `depth`, 1 for what `path` itself holds.
+
+A subfolder with thousands of files, like `world/region`, would bury the rest, so it stays closed and comes with `collapsed` instead:
+
+```json
+{ "name": "region", "path": "world/region", "directory": true, "depth": 2,
+  "collapsed": { "files": 3214, "folders": 0, "size": 9123456789, "sizeAtLeast": false,
+                 "extensions": [{ "extension": "mca", "files": 3214 }] } }
+```
+
+WorldAPI counts a closed folder by walking it, for at most a second, and five seconds per page in all. When time runs out, `sizeAtLeast` is `true` and every number is a lower bound. The folder `path` names always opens, however big: list `world/region` to see its files.
+
+`pattern` takes the globs `files.hidden` does, plus `{a,b}` for choices and `[abc]` for one of some characters, in any letter case. `*.yml` finds YAML files at any depth the tree opens, `**/config.yml` every `config.yml`, `*.{yml,yaml}` both spellings. Within a closed folder, `collapsed` counts only what matches.
+
+A page holds `limit` entries. When more follow, `nextCursor` carries on and `truncated` is `true`. Pages continue after the last entry shown, so a file added or removed meanwhile doesn't make the next page repeat or skip the others.
+
+Folders under `logs/` open only with `logs:read`, the rest only with `files:read`. What WorldAPI never shares stays out of entries and counts alike.
+
+## Text and binary files
 
 Any text file reads, whatever its name: `.env`, a plugin's `.db` export, a script. A binary file, one with a NUL byte in its first 8 KiB like a jar, a region file, or `level.dat`, answers 400 `binary_file` with its size, since it has no lines to show.
 
@@ -58,7 +91,7 @@ files:
 
 - A pattern without a slash matches a file or folder of that name at any depth: `*.db`, `secrets`.
 - A pattern with a slash matches from the server folder: `plugins/LuckPerms/**`, `world/playerdata/*.dat`.
-- `*` matches within one folder, `**` across any number, `?` one character. Letter case doesn't matter, and a hidden folder hides everything in it.
+- `*` matches within one folder, `**` across any number, `?` one character, `[abc]` one of those (`[!abc]` none of them), and `{a,b}` either choice. Letter case doesn't matter, and a hidden folder hides everything in it.
 
 `files:read` reads every other file, other plugins' database passwords and API keys included. Hide those, or give `files:read` only to people you'd trust with them.
 
