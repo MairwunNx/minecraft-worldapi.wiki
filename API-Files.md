@@ -99,9 +99,26 @@ Programs run as code on the host: jars, classes, and `.sh`, `.bat`, `.cmd`, `.ps
 
 Send the `sha256` from `/files/read` as `expectedSha256`, and a write fails with `409 file_changed` when someone changed the file since.
 
+### The diff and the dry run
+
+Every write answers with what it changed in `diff`, as `diff -u` prints it: hunks under `@@ -a,b +c,d @@` with three unchanged lines around each change, so you see the change without reading the file again. A diff over 8 KiB stops at a line and says `diffTruncated: true`. `added` and `removed` count the lines of the whole diff.
+
+```json
+{
+  "path": "server.properties",
+  "sha256": "9f2c…",
+  "added": 1,
+  "removed": 1,
+  "diff": "--- a/server.properties\n+++ b/server.properties\n@@ -3,7 +3,7 @@\n difficulty=normal\n-pvp=true\n+pvp=false\n …",
+  "dryRun": true
+}
+```
+
+Add `"dryRun": true` to `/files/write`, `/files/edit`, or `/files/set` to see a change before you make it. WorldAPI checks everything a write checks: the permissions, `expectedSha256` (a stale one answers 409), and the edits. It then answers with the diff and the `sha256` the file would have, but writes nothing, keeps no backup, and leaves nothing in the audit log unless it refused. A dry run of `ops.json` and the other lists shows the diff of the text you sent and applies nothing.
+
 ## What happens to a write
 
-- Every write keeps the previous version in `plugins/WorldAPI/backups/`, `limits.fileBackups` per file, and goes to the audit log with the lines added and removed.
+- Every write keeps the previous version in `plugins/WorldAPI/backups/`, `limits.fileBackups` per file, and goes to the audit log with the lines added and removed. A dry run does neither.
 - The server and plugins read their configs at start or on their own reload command, so a change takes a restart or that reload.
 - `ops.json`, `whitelist.json`, `banned-players.json`, and `banned-ips.json` go through the server: WorldAPI reads the new content as the list it should become, adds and removes entries to match, and the server saves the file in its own format. Writing `ops.json` or `permissions.yml` also needs `server:console`, as `PATCH /server/ops` does: Bukkit grants the nodes in `permissions.yml`, `worldapi.*` among them. Anything under `logs/` needs `logs:read`, however the path is spelled.
 
