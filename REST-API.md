@@ -38,7 +38,7 @@ Errors look the same everywhere, with the matching HTTP status:
 { "error": { "code": "player_offline", "message": "Steve isn't online" } }
 ```
 
-Common ones: `400` for a bad request, `401` without a valid token, `403` without the permission, `404` for something that isn't there, `409 player_offline` when a change needs the player online, `413` for a body over `http.maxBodyBytes`, `429` past the rate limit, and `503` when the server thread was too busy to answer in time. A config that wouldn’t parse answers `400 invalid_syntax` with `error.syntax`, where and why, as [Files](API-Files#the-syntax-check) shows.
+Common ones: `400` for a bad request, `401` without a valid token, `403` without the permission, `404` for something that isn't there, `409 player_offline` when a change needs the player online, `413` for a body over `http.maxBodyBytes`, `429` past the rate limit, and `503` when the server thread was too busy to answer in time. A config that wouldn’t parse answers `400 invalid_syntax` with `error.syntax`, where and why, as [Files](API-Files#the-syntax-check) shows. An edit that misses answers `400 edit_not_found` or `edit_not_unique` with `error.edit`, the closest text and what differs, as [Files](API-Files#when-an-edit-misses) shows.
 
 ## Examples
 

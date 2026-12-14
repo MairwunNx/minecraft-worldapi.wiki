@@ -93,11 +93,52 @@ Writing needs `files:write`, which only the `owner` group has unless you add it 
 
 Programs run as code on the host: jars, classes, and `.sh`, `.bat`, `.cmd`, `.ps1`, `.exe`, `.so`, `.dll`, and `.dylib` files, in any letter case. Writing one needs `host:execute` on top, which also only `owner` has, and without it the write answers 403 `missing_scope`. `/files/read` then says `writable: false` with the reason.
 
-- `POST /files/edit` replaces exact text. Each `oldText` must be found once unless `replaceAll`, and either all edits apply or none.
+- `POST /files/edit` replaces exact text. Each `oldText` must be found once unless `replaceAll`, and either all edits apply or none. An edit that misses shows the closest text and what differs, as [below](#when-an-edit-misses).
 - `POST /files/set` sets keys by dotted path in YAML (comments kept), `.properties` (only the lines it sets change), or JSON. `null` removes a key.
 - `PUT /files/write` replaces a file whole or creates one.
 
 Send the `sha256` from `/files/read` as `expectedSha256`, and a write fails with `409 file_changed` when someone changed the file since.
+
+### When an edit misses
+
+Copy `oldText` from `/files/read` without the line numbers. If you leave them in, WorldAPI takes them out of `oldText` and `newText` when the text without them appears exactly once, and says so in `warnings`.
+
+An `oldText` that isn’t in the file answers `400 edit_not_found` with `error.edit`. WorldAPI looks for the text again without spaces and kinds of quotes, then line by line, and names what differs in `reasons`:
+
+| Reason | What differs |
+|---|---|
+| `indentation` | The file indents the lines more or less, and the message says by how many spaces |
+| `tabs` | Tabs on one side, spaces on the other |
+| `trailing_spaces` | Spaces at the end of a line |
+| `quotes` | `'` against `"`, or straight quotes against curly ones |
+| `line_endings` | `oldText` has CRLF line breaks, the file LF |
+| `spaces` | Spaces inside a line, like `a:  1` against `a: 1` |
+| `line_breaks` | Lines joined, split, or blank lines added or missing |
+| `text` | The words themselves, on the line the message names |
+| `nothing_similar` | Nothing in the file looks like `oldText` |
+| `line_numbers` | Comes first when the line numbers were taken out and the text still didn’t match |
+
+`line` and `endLine` mark the closest text, and `closest` shows it with two lines around it, numbered as `/files/read` shows them. The message carries the same fragment, so a client that shows only the message still sees it.
+
+```json
+{
+  "error": {
+    "code": "edit_not_found",
+    "message": "edits[0].oldText isn't in the file. Lines 3–4 come closest, but the file indents these lines 2 spaces more. Copy oldText from these lines without their numbers:\n1\troot:\n…",
+    "edit": {
+      "index": 0,
+      "reasons": ["indentation"],
+      "line": 3,
+      "endLine": 4,
+      "closest": "1\troot:\n2\t  child:\n3\t    a: 1\n4\t    b: \"two\"\n5\tlist:\n"
+    }
+  }
+}
+```
+
+An `oldText` found more than once answers `400 edit_not_unique` with `count` and `lines`, the line each match starts on, the first 20. Add a neighbouring line to `oldText`, or set `replaceAll`.
+
+`index` names the edit that failed. None of the edits was applied, and an edit after the first is looked for in the text the edits before it would leave, so its line numbers count in that text.
 
 ### The diff and the dry run
 
