@@ -1,4 +1,4 @@
-WorldAPI serves a panel at `/admin`, next to the API. It shows the load live, streams the console with a command line that suggests the server's commands as you type and shows the usage of the one you picked, follows and writes to chat (private messages too, with `logs:read`, and by player or channel), and lets you look through worlds, players, files, and plugins (with what each shares through the expansion API and how many commands it has), and manage tokens, MCP connections, webhooks, accounts, groups, and the audit log. Each account sees only what its groups allow.
+WorldAPI serves a panel at `/admin`, next to the API. It shows the load live, streams the console with a command line that suggests the server's commands as you type and shows the usage of the one you picked, follows and writes to chat (private messages too, with `logs:read`, and by player or channel), and lets you look through worlds, players, and plugins (with what each shares through the expansion API and how many commands it has), works with the server's files as a file manager does, and manages tokens, MCP connections, webhooks, accounts, groups, and the audit log. Each account sees only what its groups allow.
 
 ![The overview: TPS, tick time, heap, and CPU over the last minutes, and the load of each world](images/overview.png)
 
@@ -27,6 +27,22 @@ An owner or admin invites people from the Accounts page. The invite is a code th
 
 - Run `/worldapi admin` again: the code sets a new password for your account.
 - Or ask another admin: the Accounts page makes a reset code for any account.
+
+## Files
+
+**Setup → Files** shows the server folder as a file manager: the tree on the left, and on the right a folder, a file, or what a search found. The page follows your permissions: `files:read` opens everything but the logs, `logs:read` the `logs/` folder, and `files:write` adds the buttons that change things.
+
+- **Find.** Type a name, or a glob like `*.yml`, to find files in the folder you're in. Switch to **Text** to find lines inside them, and pick a line to open the file there.
+- **Look around.** **Show files like** keeps the files matching a glob, and the levels list opens subfolders up to five deep. A folder with thousands of files, like `world/region`, stays closed and says what it holds.
+- **Choose and act.** Tick entries to download them, a single file as it is and the rest as a zip, or to rename, move, copy, or delete them. Deleting asks first, and so does anything that would replace a file. Jars, scripts, and other programs need `host:execute`.
+- **Add.** **New** makes a folder or a file of any name, uploads files, or has the server download one from a URL. You can also drop files on a folder. A zip can unpack into a folder of its name.
+- **Edit.** **Edit** opens a text file in the editor. **Review changes** has WorldAPI check the change without writing it. A YAML, JSON, HOCON, or TOML file that doesn't parse shows the line and the column, and **Go to line** takes you there. Otherwise you see the diff and save.
+- **Apply.** After a save, an upload, or a move, a bar names what makes the change take effect: a command like `plan reload`, or a restart. **Run** and **Restart** ask before they act, and show only with `server:console` and `server:control`.
+- **Other files.** A file that isn't text, like a jar or a region file, shows its size and a download button. NBT files, like `level.dat`, read as SNBT and stay read only.
+
+![Files: the tree, a plugin's folder with an entry chosen, and the buttons for it](images/files.png)
+
+[API-Files](API-Files) lists the endpoints behind the page.
 
 ## Webhooks
 
