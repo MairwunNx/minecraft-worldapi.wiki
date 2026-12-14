@@ -5,11 +5,12 @@
 | `GET /files` | `files:read` | List a folder of the server |
 | `POST /files/edit` | `files:write` | Replace exact text in a file |
 | `GET /files/read` | `files:read` | Read a text file in pages of numbered lines, or grep it |
+| `GET /files/search` | `files:read` | Find files by name or text across the server folder |
 | `POST /files/set` | `files:write` | Set values in a YAML, .properties, or JSON config by dotted path |
 | `PUT /files/write` | `files:write` | Create a file or replace it whole |
 | `GET /server/configs` | `files:read` | Where the server's and each plugin's configs are |
 
-`GET /files` and `GET /files/read` also take `logs:read` instead of `files:read`, for files under `logs/`.
+`GET /files`, `GET /files/read`, and `GET /files/search` also take `logs:read` instead of `files:read`, for files under `logs/`.
 
 ## Reading
 
@@ -21,6 +22,35 @@
    - or, with `grep` (text, or a regular expression with `regex=true`), the matching lines with `context` lines around each, `--` between groups.
 
 `totalLines` and `matches` count the whole file. A grep that runs past 5 seconds stops with 400 `grep_timeout`: pick a simpler pattern. Lines past 2000 characters are cut, an answer stops at `limits.maxReadChars`, and gzipped logs (`.log.gz`) read as text.
+
+## Searching
+
+`GET /files/search` finds a file without guessing its path: by name like Glob, or by text like Grep, over a whole folder in one call.
+
+| Parameter | What it does |
+|---|---|
+| `path` | The folder or file to search; the server folder when absent |
+| `name` | A glob relative to `path`, as `pattern` in “Listing”: `server.properties`, `*.yml`, `plugins/*/config.yml` |
+| `grep` | Text to find in any letter case, or with `regex=true` a regular expression |
+| `context` | Lines around each match, 0–5 |
+| `limit` | Matching lines, 1–1000, 100 by default. Without `grep` or with `filesOnly`, files |
+| `filesOnly` | With `grep`: only the files and their number of matches, as `rg -c` |
+
+Without `grep`, you get the files whose path matches `name`, with their `size` and `modified`, in order by path. With `grep`, each file with a match comes with its lines:
+
+```json
+{ "path": "", "scanned": 195, "skipped": 171,
+  "files": [{ "path": "server.properties", "size": 1751, "modified": "2026-12-14T17:18:02Z", "matches": 1,
+              "lines": [{ "line": 65, "text": "spawn-protection=0", "match": true }] }] }
+```
+
+`line` is the number `/files/read` takes as `offset`, so `GET /files/read?path=server.properties&offset=65` starts there. Context lines say `"match": false`, and a line longer than 500 characters is cut around its match, with `…` where text was left out.
+
+A grep reads text files only. Binaries, files over `limits.searchFileBytes` (8 MiB), and gzipped logs count as `skipped`: a `.gz` file reads when `path` is that file or `name` mentions `gz`, as in `path=logs&name=*.gz&grep=error`. Links to folders aren't followed.
+
+One search looks at `limits.searchFiles` files (20,000), reads `limits.searchBytes` bytes (256 MiB), and runs for 10 seconds at most. When one runs out, or `limit` matches are found, the answer holds what was found so far, `truncated` says what stopped it (`files`, `bytes`, `time`, or `limit`), and `hint` suggests the next step: narrow `path` or `name`. A regular expression that spends more than 5 seconds on one file answers 400 `grep_timeout`.
+
+Each client finds only what it could read: `logs/` with `logs:read`, the rest with `files:read`, and nothing WorldAPI never shares, not even by name.
 
 ## Listing
 
