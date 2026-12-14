@@ -60,7 +60,7 @@ ws.onmessage = (message) => {
 | `raid.start`, `raid.finish` | Raids, with the winners |
 | `block.break`, `block.place` | Blocks per player and type, added up over `websocket.blockWindowSeconds` |
 | `server.performance` | TPS, tick times, memory, and CPU every five seconds |
-| `server.status`, `server.plugin` | Start, stop, and saves, plus plugins enabled and disabled |
+| `server.status`, `server.plugin` | Start, stop, and saves, each with the server's `phase` and `bootId` (see [Server](API-Server)), plus plugins enabled and disabled |
 | `server.console` | Console lines as they're printed, colors stripped and tokens blanked, `logs:read` only |
 | `script.log` | Lines Java scripts log, `code` only |
 | `ext.<namespace>.<event>` | Other plugins' events (see [Extensions](Extensions)) |

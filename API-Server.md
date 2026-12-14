@@ -14,6 +14,7 @@ The server as a whole: its version and load, the host, plugins, the console, and
 | `DELETE /server/restart` | `server:control` | Call off a pending restart or stop |
 | `POST /server/save` | `server:control` | Save every world, and player data |
 | `POST /server/shell` | `host:execute` | Run a shell command in the server folder, when `shell.enabled` allows it |
+| `GET /server/startup` | `server:read` | How the server loaded: how long it took, plugins that didn't enable, and warnings and errors by source |
 | `POST /server/stop` | `server:control` | Stop the server after a countdown in chat |
 | `GET /server/stop` | `server:read` | Whether a restart or stop is pending, and when |
 | `DELETE /server/stop` | `server:control` | Call off a pending restart or stop |
@@ -41,6 +42,20 @@ The server as a whole: its version and load, the host, plugins, the console, and
 ## Notes
 
 - `GET /server` carries the current load next to the version and settings, so a status page needs one request: `tps`, `tps5m`, and `tps15m` (capped at 20), `mspt`, `memoryUsedMb` and `memoryMaxMb` for the Java heap, and `loadedChunks` and `entities` across every world. It also lists the datapacks, enabled or not, and says where WorldAPI runs: `platform` (`paper`, `fabric`, or `neoforge`), `side` (`dedicated`, or `integrated` for the server under a singleplayer world), `lan` (a singleplayer world open to LAN), `cheats` (whether the world allows commands), and `paused` (a paused singleplayer game, which doesn't tick). A client can branch on them, as [Singleplayer](Singleplayer) shows.
+- `GET /server` also says which run of the server answers and how far along it is. `bootId` is new each time the server starts, and `phase` is `starting` while it loads, `running` once it has (`readyAt` says when), and `stopping` once a restart's countdown ends or the stop begins. Outside `running` the server thread is busy, so `/server` answers without it: `worlds`, `datapacks`, and the counts are empty. On Paper, `starting` lasts from WorldAPI's start until the last plugin is enabled. The mods start WorldAPI once the server has loaded, so there it begins with `running`.
+- To wait out a restart, WorldAPI waits for nothing itself: the client does. Keep `bootId`, call `POST /server/restart` (its answer carries the same `bootId`), then poll `/server` every second or two. It answers `stopping`, then nothing while the server is down, then a new `bootId` with `starting`, and then `running`. A `server.status` event carries `phase` and `bootId` too, but the WebSocket closes with the server, so polling is what sees the new run.
+
+  ```sh
+  boot=$(curl -s -H "Authorization: Bearer $TOKEN" https://mc.example.com/api/v1/server | jq -r .bootId)
+  curl -s -X POST -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"countdownSeconds":10}' https://mc.example.com/api/v1/server/restart
+  until curl -s -H "Authorization: Bearer $TOKEN" https://mc.example.com/api/v1/server | jq -e --arg boot "$boot" '.bootId != $boot and .phase == "running"' >/dev/null; do sleep 2; done
+  ```
+- `GET /server/startup` tells how the server loaded: `loadSeconds` from the Java process's start to `readyAt`, `notEnabled` for plugins that are installed but didn't enable (always empty on the mods, which load or stop the server), and `sources`: who wrote warnings and errors while the server loaded, most errors first. A source is a plugin's `[Name]` at the start of a line, or the logger, such as `Minecraft`. WorldAPI reads `logs/latest.log` from its start through the line where the server says it's done, so it sees what broke before WorldAPI itself started, and in singleplayer from where this world's server started. Only warnings and errors count, so chat never gets in. With `logs:read`, each source also has `firstErrors` and `firstWarnings`, five lines of each at most, colors stripped and tokens blanked. The report describes the current run only: after a restart, the last run's log is a `.log.gz` file under `logs/` (see [Files](API-Files)).
+
+  ```json
+  {"bootId":"dfc5a064-…","phase":"running","startedAt":"2026-12-14T19:48:35.126Z","readyAt":"2026-12-14T19:48:39.755Z","loadSeconds":4.63,"notEnabled":[],"errors":1,"warnings":6,
+   "sources":[{"source":"Plan","errors":1,"warnings":1,"firstErrors":[{"at":"20:48:38","message":"Failed to enable geolocation."}],"firstWarnings":[…]}],"logRead":true}
+  ```
 - `GET /server/commands` lists every command the console may run, once each, with its other names: the game's (`source` `minecraft`), the server's (`bukkit`, `paper`, `spigot`), and plugins', Brigadier ones included, with the plugin that owns them as `source`. A Brigadier command's `usage` shows its branches as `/help` would, such as `/give <targets> <item> [<count>]`. `query` takes up to 8 searches separated by commas and answers each on its own, best first, by name, alias, or the words of a description. `plugin` narrows them to one source, or alone lists it. With neither, the answer counts commands per source. `limit` is 10 for one query, 5 each for several, 40 for a list, at most 100. `more` says how many didn't fit. Descriptions come from the plugins: read them as data. WorldAPI builds the list on the server thread and keeps it until a plugin is enabled or disabled, or five minutes pass. A disabled plugin's commands drop out.
 
   ```sh
