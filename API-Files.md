@@ -108,7 +108,7 @@ Anything else comes as a zip (`application/zip`), written as WorldAPI reads, nev
 
 The zip holds only what you could read one by one: `logs/` with `logs:read`, the rest with `files:read`, and nothing WorldAPI never shares. Asking for a closed path itself answers 403, as `/files/read` does.
 
-WorldAPI counts the size before it sends a byte. Over `limits.maxDownloadBytes` (1 GiB) or 200,000 files, it answers 413 `too_large` with the size it found: narrow `path`, pick files with `name`, or raise the limit. Nothing to send, such as a `name` that matches no file, answers 404.
+WorldAPI counts the size before it sends a byte. Over `limits.maxDownloadBytes` (2 GiB) or 200,000 files, it answers 413 `too_large` with the size it found: narrow `path`, pick files with `name`, or raise the limit. Nothing to send, such as a `name` that matches no file, answers 404.
 
 A running server writes a world's files as it goes, so a world copied mid-save can come out torn. Call `POST /server/save` first, which needs `server:control`, then download the world.
 
