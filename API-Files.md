@@ -197,8 +197,41 @@ Two cases still write, and say so in `warnings`:
 ## What happens to a write
 
 - Every write keeps the previous version in `plugins/WorldAPI/backups/`, `limits.fileBackups` per file, and goes to the audit log with the lines added and removed. A dry run does neither.
-- The server and plugins read their configs at start or on their own reload command, so a change takes a restart or that reload.
+- A change takes effect when whoever reads the file reads it again. The answer's `apply` says when, as [below](#how-a-change-takes-effect).
 - `ops.json`, `whitelist.json`, `banned-players.json`, and `banned-ips.json` go through the server: WorldAPI reads the new content as the list it should become, adds and removes entries to match, and the server saves the file in its own format. Writing `ops.json` or `permissions.yml` also needs `server:console`, as `PATCH /server/ops` does: Bukkit grants the nodes in `permissions.yml`, `worldapi.*` among them. Anything under `logs/` needs `logs:read`, however the path is spelled.
+
+### How a change takes effect
+
+Every write, a dry run too, answers with `apply`: what the change needs before the server uses it. WorldAPI runs nothing itself, so you or your agent decide.
+
+```json
+"apply": { "how": "command", "command": "plan reload", "reason": "Plan reads its files at start and on /plan reload." }
+```
+
+| `how` | What to do |
+|---|---|
+| `none` | Nothing: the server already uses the change |
+| `command` | Run `command` in the console, through `POST /server/commands` |
+| `restart` | Restart the server, through `POST /server/restart` |
+
+WorldAPI decides by the file:
+
+| File | Paper | Fabric and NeoForge |
+|---|---|---|
+| `ops.json`, `whitelist.json`, `banned-players.json`, `banned-ips.json` | `none`: the server applied the list | `none` |
+| `<world>/datapacks/**` | `command`: `minecraft:reload` | `command`: `minecraft:reload` |
+| `server.properties` | `restart` | `restart` |
+| `bukkit.yml`, `spigot.yml`, `commands.yml`, `help.yml`, `permissions.yml`, `config/paper-*.yml`, `<world>/paper-world.yml` | `restart` | – |
+| A plugin's folder, like `plugins/Plan/**` | `command` with the plugin's reload command, else `restart` | – |
+| A config NeoForge watches | – | `none` |
+| Any other file in `config/` | – | `restart` |
+| A jar in `plugins/` or `mods/` | `restart` | `restart` |
+
+A plugin's reload command comes from the commands the server knows: one of the plugin's own named like `mobsreload`, or a `reload` subcommand that its usage or its tab completion shows, which gives `plan reload`. A plugin without one needs a restart.
+
+NeoForge watches the configs mods register with it, like `config/neoforge-synced.toml` and `config/neoforge-local.toml`, and reads one again as soon as its file changes. A startup config is the exception: it needs a restart. So does a value the mod marks as needing one, and every config when `disableConfigWatcher` is on in `config/fml.toml`.
+
+When no rule knows the file, `apply` is absent, and `note` says what it can.
 
 ## Never shared, never written
 
