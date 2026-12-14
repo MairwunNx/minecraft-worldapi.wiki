@@ -49,7 +49,7 @@ A token or an account lists permissions and groups. Four groups come ready. Chan
 |---|---|
 | `server:read` | The server, worlds, blocks, entities, plugins, and performance |
 | `players:read` | Players, statistics, advancements, sessions, and leaderboards |
-| `players:private` | Coordinates, inventories, ender chests, containers, and death places |
+| `players:private` | Coordinates, inventories, ender chests, containers, and death places, and with `files:read` a world's player files. See [Files](API-Files#player-files) |
 | `events:read` | The event history and the live feed |
 | `chat:read` | Chat in the history and the live feed. Private messages need `logs:read` |
 | `logs:read` | The console, players' commands, and files under `logs/` |

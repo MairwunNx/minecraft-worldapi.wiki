@@ -14,7 +14,7 @@
 | `PUT /files/upload` | `files:write` | Upload a file as it is, or a zip to unpack into a folder |
 | `GET /server/configs` | `files:read` | Where the server's and each plugin's configs are |
 
-`GET /files`, `GET /files/read`, `GET /files/search`, and `GET /files/download` also take `logs:read` instead of `files:read`, for files under `logs/`.
+`GET /files`, `GET /files/read`, `GET /files/search`, and `GET /files/download` also take `logs:read` instead of `files:read`, for files under `logs/`. A world's player files need `players:private` on top (see “Player files”).
 
 ## Reading
 
@@ -85,11 +85,32 @@ WorldAPI counts a closed folder by walking it, for at most a second, and five se
 
 A page holds `limit` entries. When more follow, `nextCursor` carries on and `truncated` is `true`. Pages continue after the last entry shown, so a file added or removed meanwhile doesn't make the next page repeat or skip the others.
 
-Folders under `logs/` open only with `logs:read`, the rest only with `files:read`. What WorldAPI never shares stays out of entries and counts alike.
+Folders under `logs/` open only with `logs:read`, a world's player folders only with `players:private`, the rest with `files:read`. What WorldAPI never shares stays out of entries and counts alike.
 
 ## Text and binary files
 
-Any text file reads, whatever its name: `.env`, a plugin's `.db` export, a script. A binary file, one with a NUL byte in its first 8 KiB like a jar, a region file, or `level.dat`, answers 400 `binary_file` with its size, since it has no lines to show. Download it instead.
+Any text file reads, whatever its name: `.env`, a plugin's `.db` export, a script. A binary file, one with a NUL byte in its first 8 KiB like a jar or a region file, answers 400 `binary_file` with its size, since it has no lines to show. Download it instead.
+
+## NBT as SNBT
+
+The game keeps a world's settings, its players, and its structures in NBT: `level.dat`, `players/data/*.dat`, `data/*.dat`, `.nbt` structures. `/files/read` turns a `.dat`, `.dat_old`, or `.nbt` file into SNBT, the text the game's commands take, gzipped or not, and marks the answer `"format": "snbt"`:
+
+```
+1	{
+2	    Data: {
+3	        difficulty_settings: {locked: 0b, difficulty: "easy", hardcore: 0b},
+4	        spawn: {pos: [I; 0, -60, 0], pitch: 0.0f, yaw: 0.0f, dimension: "minecraft:overworld"},
+```
+
+Every compound and long list opens one entry per line, and one that fits on a line stays on it, so `grep=diamond` finds an item with its slot and count. Long arrays wrap. `offset`, `limit`, `tail`, and `grep` work as on any text, and `sha256` is the hash of the file's own bytes, as `/files/download` gives it.
+
+SNBT is for reading: the answer says `writable: false`. To change an NBT file, replace it whole with `PUT /files/upload`. A file over 16 MiB unpacked answers 413 `too_large`, and a `.dat` that isn't NBT reads as text, or answers `binary_file` when it's binary. Region files (`.mca`) stay binary: download them.
+
+## Player files
+
+A world's player files say where each player stands and what they carry, so they need `players:private` on top of `files:read`, as the players' endpoints do: `players/` next to a `level.dat`, where the game keeps `data`, `advancements`, and `stats` since 26.1, and the older `playerdata`, `advancements`, and `stats` beside it. A copy of a world counts too, since WorldAPI tells a world by its `level.dat`.
+
+Without `players:private`, reading, listing, or downloading such a path answers 403 `missing_scope`. The folder still shows in its world's listing, closed, while searches and zips of the world leave what's inside out. Writes, moves, and copies of these files need it too.
 
 ## Downloading
 
@@ -108,7 +129,7 @@ curl -OJ -H "Authorization: Bearer $TOKEN" "$API/files/download?path=world/level
 
 Anything else comes as a zip (`application/zip`), written as WorldAPI reads, never held whole in memory. Windows Explorer, macOS, and Linux (`unzip`, `bsdtar`) open it without extra programs. Entries keep their paths relative to the server folder, like `world/region/r.0.0.mca`, and their modification times. Region files, jars, and other compressed files go in as they are, so a world zips fast.
 
-The zip holds only what you could read one by one: `logs/` with `logs:read`, the rest with `files:read`, and nothing WorldAPI never shares. Asking for a closed path itself answers 403, as `/files/read` does.
+The zip holds only what you could read one by one: `logs/` with `logs:read`, a world's player files with `players:private`, the rest with `files:read`, and nothing WorldAPI never shares. Asking for a closed path itself answers 403, as `/files/read` does.
 
 WorldAPI counts the size before it sends a byte. Over `limits.maxDownloadBytes` (2 GiB) or 200,000 files, it answers 413 `too_large` with the size it found: narrow `path`, pick files with `name`, or raise the limit. Nothing to send, such as a `name` that matches no file, answers 404.
 
