@@ -114,7 +114,44 @@ Every write answers with what it changed in `diff`, as `diff -u` prints it: hunk
 }
 ```
 
-Add `"dryRun": true` to `/files/write`, `/files/edit`, or `/files/set` to see a change before you make it. WorldAPI checks everything a write checks: the permissions, `expectedSha256` (a stale one answers 409), and the edits. It then answers with the diff and the `sha256` the file would have, but writes nothing, keeps no backup, and leaves nothing in the audit log unless it refused. A dry run of `ops.json` and the other lists shows the diff of the text you sent and applies nothing.
+Add `"dryRun": true` to `/files/write`, `/files/edit`, or `/files/set` to see a change before you make it. WorldAPI checks everything a write checks: the permissions, `expectedSha256` (a stale one answers 409), the edits, and the syntax. It then answers with the diff and the `sha256` the file would have, but writes nothing, keeps no backup, and leaves nothing in the audit log unless it refused. A dry run of `ops.json` and the other lists shows the diff of the text you sent and applies nothing.
+
+### The syntax check
+
+Before a write, WorldAPI parses what the file would hold, so a broken config never reaches a plugin that would refuse it or fall back to its defaults. The extension picks the parser:
+
+| Extension | Checked as |
+|---|---|
+| `yml`, `yaml` | YAML: syntax, indentation (tabs included), and a key given twice in one section |
+| `json`, `mcmeta` | Strict JSON: no comments, no trailing commas |
+| `conf`, `hocon` | HOCON, without following `include` |
+| `toml` | TOML 1.0, a table or key given twice included |
+| `properties` | Only the `\u` escapes, the one thing that makes Java refuse the whole file |
+
+Other files, `json5` among them, and an empty file go as they are. The answer names the parser in `checkedAs`.
+
+A result that doesn’t parse answers `400 invalid_syntax` and writes nothing, in a dry run too. `error.syntax` says where: the line, the column (HOCON’s parser names only the line), the parser’s message, and the line with three on each side, numbered as `/files/read` shows them.
+
+```json
+{
+  "error": {
+    "code": "invalid_syntax",
+    "message": "bukkit.yml wouldn't be valid YAML at line 13, column 1: … Nothing was written: fix the text, or send force: true to write it anyway.",
+    "syntax": {
+      "format": "yaml",
+      "line": 13,
+      "column": 1,
+      "message": "found character '\\t(TAB)' that cannot start any token. (Do not use \\t(TAB) for indentation)",
+      "context": "12\tsettings:\n13\t\tallow-end: true\n14\t  warn-on-overload: true\n…"
+    }
+  }
+}
+```
+
+Two cases still write, and say so in `warnings`:
+
+- **`"force": true`** writes a result that doesn’t parse, such as a template with placeholders.
+- **A file already broken** before the change takes a change that doesn’t fix it yet, with `already invalid before this change at line N`. You can then fix a file one edit at a time, and the edit that fixes it answers without warnings. Some plugins write their own dialect: Plan’s `config.yml` isn’t valid YAML, so its edits always come with this warning.
 
 ## What happens to a write
 
