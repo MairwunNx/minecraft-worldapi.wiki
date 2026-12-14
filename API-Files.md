@@ -223,11 +223,12 @@ WorldAPI decides by the file:
 | `server.properties` | `restart` | `restart` |
 | `bukkit.yml`, `spigot.yml`, `commands.yml`, `help.yml`, `permissions.yml`, `config/paper-*.yml`, `<world>/paper-world.yml` | `restart` | – |
 | A plugin's folder, like `plugins/Plan/**` | `command` with the plugin's reload command, else `restart` | – |
+| A mod's config, like `config/chunky/**` | – | `command` with the mod's reload command, like `chunky reload` |
 | A config NeoForge watches | – | `none` |
 | Any other file in `config/` | – | `restart` |
 | A jar in `plugins/` or `mods/` | `restart` | `restart` |
 
-A plugin's reload command comes from the commands the server knows: one of the plugin's own named like `mobsreload`, or a `reload` subcommand that its usage or its tab completion shows, which gives `plan reload`. A plugin without one needs a restart.
+A plugin's reload command comes from the commands the server knows: one of the plugin's own named like `mobsreload`, or a `reload` subcommand that its usage or its tab completion shows, which gives `plan reload`. A mod's comes the same way from its usage: a config in `config/` belongs to the mod whose id starts its name. A plugin or a mod without one needs a restart.
 
 NeoForge watches the configs mods register with it, like `config/neoforge-synced.toml` and `config/neoforge-local.toml`, and reads one again as soon as its file changes. A startup config is the exception: it needs a restart. So does a value the mod marks as needing one, and every config when `disableConfigWatcher` is on in `config/fml.toml`.
 
