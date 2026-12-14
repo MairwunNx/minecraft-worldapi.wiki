@@ -34,20 +34,22 @@ Add fields, but don't rename or remove them. Sites, the MCP server, and the expo
 
 ## On a real server
 
-`.claude/scripts/paper_smoke.py` starts a local Paper with the jar and fails on any error about the plugin. `./gradlew :paper:smokeJar` builds a small expansion plugin for it to load next to WorldAPI:
+`.claude/scripts/paper_smoke.py` starts a local Paper with the jar and fails on any error about the plugin. With `--check .claude/scripts/worldapi_checks.py`, it also calls the endpoints once the server is up: WorldAPI's `config.yml` gets a token, a free port, and `shell.enabled` before the start, and the checks list, search, write with `dryRun`, upload a file and a zip, move, copy, and delete, download a folder as a zip, run a shell command, and read `phase` and the startup report. `./gradlew :paper:smokeJar` builds a small expansion plugin for it to load next to WorldAPI:
 
 ```sh
 ./gradlew :paper:smokeJar
 python3 -I .claude/scripts/paper_smoke.py --game 26.3 --plugin paper/build/libs/worldapi-paper-dev.jar \
-  --plugin paper/build/libs/worldapi-smoke.jar --modrinth plan --expect "Listening on .* endpoints" \
-  --expect "Registered extension: WorldAPI" --expect "shares smoke_code: 1 resources, 1 topics" --expect "Published ping: true"
+  --plugin paper/build/libs/worldapi-smoke.jar --modrinth plan --check .claude/scripts/worldapi_checks.py \
+  --expect "Listening on .* endpoints" --expect "Registered extension: WorldAPI" --expect "shares smoke_found: 1 resources" \
+  --expect "shares smoke_code: 1 resources, 1 topics, 1 actions" --expect "shares smoke_legacy: 1 resources" --expect "Published ping: true" \
+  --ignore 'Plan\] Failed to enable geolocation'
 ```
 
 `fabric_smoke.py` and `neoforge_smoke.py` do the same for a dedicated Fabric or NeoForge server:
 
 ```sh
-python3 -I .claude/scripts/fabric_smoke.py --game 26.3 --mod fabric/build/libs/worldapi-fabric-dev.jar --modrinth fabric-api --expect "Listening on .* endpoints"
-python3 -I .claude/scripts/neoforge_smoke.py --game 26.3 --mod neoforge/build/libs/worldapi-neoforge-dev.jar --expect "Listening on .* endpoints"
+python3 -I .claude/scripts/fabric_smoke.py --game 26.3 --mod fabric/build/libs/worldapi-fabric-dev.jar --modrinth fabric-api --check .claude/scripts/worldapi_checks.py --expect "Listening on .* endpoints"
+python3 -I .claude/scripts/neoforge_smoke.py --game 26.3 --mod neoforge/build/libs/worldapi-neoforge-dev.jar --check .claude/scripts/worldapi_checks.py --expect "Listening on .* endpoints"
 ```
 
 To call endpoints by hand, run the Docker Compose snippet from [Installation](Installation) with the jar in `plugins/`, and `curl` it with the admin token from its `config.yml`.
