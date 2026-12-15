@@ -12,12 +12,12 @@ A misspelled key is an error rather than a silent default. A failed reload keeps
 | `rateLimit` | Requests per minute for visitors (per IP) and for tokens (per token) |
 | `privacy` | Whether visitors see coordinates, inventories, IP addresses, and chat, all off by default |
 | `websocket` | Client limits, queue size, sampling intervals, and the topics open to visitors |
-| `events` | Chat recording and private messages' (`whispers`, with the commands that send them), both off by default, and how many days to keep history (0 keeps it forever). See [Events](API-Events#chat-and-private-messages) |
+| `events` | Chat recording and private messages’ (`whispers`, with the commands that send them), both off by default, and how many days to keep history (0 keeps it forever). See [Events](API-Events#chat-and-private-messages) |
 | `webhooks` | Webhooks to chat services and your own URLs, and whether they may reach your network: see [Webhooks](Webhooks) |
-| `extensions` | Other plugins' data, and what of it visitors must not see anyway |
+| `extensions` | Other plugins’ data, and what of it visitors must not see anyway |
 | `limits` | Caps on page size, fills, area reads, the undo journal, spawns, removals, search radii, file reads, backups, and more |
 | `files` | Files `/files` and the panel never show, read, or write, as glob patterns in `hidden` (see [Files](API-Files#hiding-more)), and in `fetch` where `POST /files/fetch` may download from: `httpsOnly` (off) and `privateAddresses` (off), see [Files](API-Files#from-the-internet) |
-| `panel` | The panel's public address for links in game, and item icons |
+| `panel` | The panel’s public address for links in game, and item icons |
 | `scripts` | Java scripts, off by default |
 | `shell` | `enabled` lets `host:execute` tokens run shell commands with `POST /server/shell`, off by default. Only someone on the host can turn it on: see [Server](API-Server#notes) |
 | `database` | SQLite, PostgreSQL, or MySQL and MariaDB |
@@ -47,7 +47,7 @@ auth:
 
 ## The public address
 
-`http.publicUrl` is the address people reach the API at from outside, such as `https://mc.example.com/worldapi/api/v1`. The setup an MCP connection shows points there, so an AI client on another machine finds the server. Empty, WorldAPI guesses from the request, or uses `http://localhost:8110/api/v1` in game. `panel.publicUrl` is the panel's own address, for the link `/worldapi admin` sends.
+`http.publicUrl` is the address people reach the API at from outside, such as `https://mc.example.com/worldapi/api/v1`. The setup an MCP connection shows points there, so an AI client on another machine finds the server. Empty, WorldAPI guesses from the request, or uses `http://localhost:8110/api/v1` in game. `panel.publicUrl` is the panel’s own address, for the link `/worldapi admin` sends.
 
 ```yaml
 http:
@@ -83,7 +83,7 @@ webhooks:
 | `limits.fileBackups` | 10 | Earlier versions WorldAPI keeps of each file it changed |
 | `limits.searchFiles` | 20000 | Files one `GET /files/search` looks at |
 | `limits.searchBytes` | 268435456 | Bytes one search reads, 256 MiB |
-| `limits.searchFileBytes` | 8388608 | A file larger than this, 8 MiB, isn't grepped |
+| `limits.searchFileBytes` | 8388608 | A file larger than this, 8 MiB, isn’t grepped |
 | `limits.maxBackupBytes` | 8388608 | A text file up to this size goes to the backups before `POST /files/operations` deletes or replaces it. A larger one goes for good |
 | `limits.maxCopyBytes` | 1073741824 | Bytes one copy may take, 1 GiB, a folder counted whole |
 | `limits.maxDownloadBytes` | 2147483648 | Bytes one `GET /files/download` sends, 2 GiB, a folder counted whole before the first byte |
@@ -93,7 +93,7 @@ webhooks:
 
 ## Database
 
-WorldAPI keeps the event history, play sessions, the audit log, experience totals, and panel accounts in a database. By default that's SQLite in `plugins/WorldAPI/worldapi.db` (`world/worldapi/worldapi.db` on a mod server), which needs no setup. A singleplayer world always uses SQLite in its own save, `saves/<world>/worldapi/`, whatever this section says.
+WorldAPI keeps the event history, play sessions, the audit log, experience totals, and panel accounts in a database. By default that’s SQLite in `plugins/WorldAPI/worldapi.db` (`world/worldapi/worldapi.db` on a mod server), which needs no setup. A singleplayer world always uses SQLite in its own save, `saves/<world>/worldapi/`, whatever this section says.
 
 To use PostgreSQL, MySQL, or MariaDB:
 

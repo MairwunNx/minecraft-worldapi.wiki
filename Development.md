@@ -9,16 +9,16 @@ How WorldAPI is made and checked.
 - kotlinx-serialization, with kaml for the config
 - Exposed and HikariCP for the database
 - The Eclipse compiler for Java scripts
-- The admin panel: React, Vite, TypeScript, shadcn/ui and Tailwind, TanStack Router and Query, built with Bun
+- The admin panel: React, Vite, TypeScript, shadcn/ui and Tailwind, TanStack Router and Query, bundled with Bun
 
 ## Tests
 
-`./gradlew build` runs them in every module. There is no MockBukkit for Paper 26.3, so tests that need Bukkit's types use small fakes in `paper/src/test`. The rest live in `core/src/test` and `expansion/src/test`.
+`./gradlew build` runs them in every module. There is no MockBukkit for Paper 26.3, so tests that need Bukkit’s types use small fakes in `paper/src/test`. The rest live in `core/src/test` and `expansion/src/test`.
 
 The mods have more:
 
 - `ParityTest` in `modcore/src/test` checks that the mods serve the same API as Paper.
-- Game tests in `modcore/src/gametest` call WorldAPI over real HTTP on a real server of each loader: worlds by both platforms' names, blocks, players, inventories, entities, events, commands, expansions from another mod, and what anonymous clients may see. `./gradlew build` runs them on Fabric and NeoForge.
+- Game tests in `modcore/src/gametest` call WorldAPI over HTTP on a dedicated server of each loader: worlds by both platforms’ names, blocks, players, inventories, entities, events, commands, expansions from another mod, and what anonymous clients may see. `./gradlew build` runs them on Fabric and NeoForge.
 - The singleplayer client tests open a game window, enter a world, check that WorldAPI answers on `127.0.0.1`, leave, check that the port is free, and enter a second world with data of its own: `./gradlew :fabric:runClientGameTest :neoforge:runClientGameTest`.
 
 `WORLDAPI_TEST_DATABASES=postgresql://u:p@host:port/db,mysql://...` runs the store tests against real database servers.
@@ -26,15 +26,15 @@ The mods have more:
 ## Changing an endpoint
 
 1. Change the route and its data classes.
-2. Run `WORLDAPI_UPDATE_OPENAPI=1 ./gradlew test`. It rewrites `docs/openapi.json`. A stale document fails the tests, and so does a mod route that differs from Paper's.
+2. Run `WORLDAPI_UPDATE_OPENAPI=1 ./gradlew test`. It rewrites `docs/openapi.json`. A stale document fails the tests, and so does a mod route that differs from Paper’s.
 3. In [minecraft-mcp](https://github.com/MairwunNx/minecraft-mcp), run `npm run generate` and fix what the typecheck flags.
 4. Describe it on the matching page of this wiki.
 
-Add fields, but don't rename or remove them. Sites, the MCP server, and the exporter read them.
+Add fields, but don’t rename or remove them. Sites, the MCP server, and the exporter read them.
 
-## On a real server
+## Smoke tests
 
-`.claude/scripts/paper_smoke.py` starts a local Paper with the jar and fails on any error about the plugin. With `--check .claude/scripts/worldapi_checks.py`, it also calls the endpoints once the server is up: WorldAPI's `config.yml` gets a token, a free port, and `shell.enabled` before the start, and the checks list, search, write with `dryRun`, upload a file and a zip, move, copy, and delete, download a folder as a zip, run a shell command, and read `phase` and the startup report. `./gradlew :paper:smokeJar` builds a small expansion plugin for it to load next to WorldAPI:
+`.claude/scripts/paper_smoke.py` starts a local Paper with the jar and fails on any error about the plugin. With `--check .claude/scripts/worldapi_checks.py`, it also calls the endpoints once the server is up: WorldAPI’s `config.yml` gets a token, a free port, and `shell.enabled` before the start, and the checks list, search, write with `dryRun`, upload a file and a zip, move, copy, and delete, download a folder as a zip, run a shell command, and read `phase` and the startup report. `./gradlew :paper:smokeJar` builds a small expansion plugin for it to load next to WorldAPI:
 
 ```sh
 ./gradlew :paper:smokeJar
@@ -57,7 +57,7 @@ To call endpoints by hand, run the Docker Compose snippet from [Installation](In
 ## The admin panel
 
 - `cd admin && bun run dev` serves the panel with hot reload and passes `/api` and the WebSocket through to a local server on 8110.
-- Its API types come from `docs/openapi.json`: `bun run generate`, which every build runs first, so a changed endpoint fails the panel's typecheck.
+- Its API types come from `docs/openapi.json`: `bun run generate`, which every build runs first, so a changed endpoint fails the panel’s typecheck.
 - `cd admin && bun run typecheck` checks it alone.
 
 ## AI involvement

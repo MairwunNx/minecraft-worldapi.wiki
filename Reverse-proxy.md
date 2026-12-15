@@ -1,4 +1,4 @@
-WorldAPI speaks plain HTTP on port 8110. Opened to the internet as it is, it sends every token and panel password as readable text: anyone on the way, from a café's Wi-Fi to a hosting provider's network, can copy them and run your server. A port scanner also finds it within hours.
+WorldAPI speaks plain HTTP on port 8110. Opened to the internet as it is, it sends every token and panel password as readable text: anyone on the way, from a café’s Wi-Fi to a hosting provider’s network, can copy them and run your server. A port scanner also finds it within hours.
 
 WorldAPI notices such requests and warns in the console and in the panel. Only you can close the door: keep 8110 private and put a reverse proxy with HTTPS in front of it.
 
@@ -71,19 +71,19 @@ volumes:
 
 ## Uploads past the proxy
 
-`PUT /files/upload` sends a whole file in one request, up to `limits.maxUploadBytes` (512 MiB) in WorldAPI's `config.yml`. A proxy in front may stop it earlier and answer 413 itself, before WorldAPI sees anything. Set the proxy's limit to what you want to upload, at most WorldAPI's own:
+`PUT /files/upload` sends a whole file in one request, up to `limits.maxUploadBytes` (512 MiB) in WorldAPI’s `config.yml`. A proxy in front may stop it earlier and answer 413 itself, before WorldAPI sees anything. Set the proxy’s limit to what you want to upload, at most WorldAPI’s own:
 
 | Proxy | Limit by default | Where to change it |
 |---|---|---|
 | nginx | 1 MiB | `client_max_body_size 512m;` in the `location` that serves WorldAPI, as above, so the rest of the site keeps its limit. It also works in `server` or `http`. Check with `nginx -t`, then apply with `nginx -s reload`, or `docker compose exec nginx nginx -s reload` in Docker. `0` turns the check off |
 | Caddy | none | `request_body { max_size 512MB }` inside `handle_path /worldapi/*` sets one, if you want it |
-| Traefik | none | The `buffering` middleware's `maxRequestBodyBytes` sets one |
+| Traefik | none | The `buffering` middleware’s `maxRequestBodyBytes` sets one |
 | Apache | 1 GiB | `LimitRequestBody 536870912` in the `<Location>` that proxies WorldAPI, then `apachectl graceful` |
 | Cloudflare, Tunnel included | 100 MB on Free and Pro, 200 MB on Business | The plan. A bigger file has to go around Cloudflare, or come through `POST /files/fetch` |
 
 To take less than 512 MiB, lower `limits.maxUploadBytes` in WorldAPI too, so the answer says which limit it hit.
 
-## 3. Point the panel's links at it
+## 3. Point the panel’s links at it
 
 ```yaml
 panel:

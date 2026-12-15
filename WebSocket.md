@@ -1,8 +1,8 @@
-The live feed: subscribe once, get a snapshot of the current state, then every change. It's one endpoint, `/api/v1/ws`.
+The live feed: subscribe once, get a snapshot of the current state, then every change. It’s one endpoint, `/api/v1/ws`.
 
 ## 1. Connect
 
-Connect to `wss://<your-domain>/worldapi/api/v1/ws`, or `ws://localhost:8110/api/v1/ws` on the server itself. Send the token in the `Authorization` header, or as the first message if your client can't set headers. Never put it in the URL. Visitors without a token may subscribe to the topics in `websocket.anonymousTopics`.
+Connect to `wss://<your-domain>/worldapi/api/v1/ws`, or `ws://localhost:8110/api/v1/ws` on the server itself. Send the token in the `Authorization` header, or as the first message if your client can’t set headers. Never put it in the URL. Visitors without a token may subscribe to the topics in `websocket.anonymousTopics`.
 
 ## 2. Subscribe
 
@@ -41,7 +41,7 @@ ws.onmessage = (message) => {
 
 | Topic | When |
 |---|---|
-| `player.join`, `player.leave`, `player.kick` | Someone joins, leaves, or gets kicked. Snapshot: who's online |
+| `player.join`, `player.leave`, `player.kick` | Someone joins, leaves, or gets kicked. Snapshot: who’s online |
 | `player.death`, `player.respawn` | Deaths with the message, cause, and killer, and respawns with the bed or anchor |
 | `player.advancement` | An advancement with its title and frame (`task`, `goal`, `challenge`) |
 | `player.chat` | Chat messages, only when `events.chat` is on, `chat:read` only. `channel` is `public`, or `local` with `heard` when a chat plugin kept a line to some players (Paper) |
@@ -60,10 +60,10 @@ ws.onmessage = (message) => {
 | `raid.start`, `raid.finish` | Raids, with the winners |
 | `block.break`, `block.place` | Blocks per player and type, added up over `websocket.blockWindowSeconds` |
 | `server.performance` | TPS, tick times, memory, and CPU every five seconds |
-| `server.status`, `server.plugin` | Start, stop, and saves, each with the server's `phase` and `bootId` (see [Server](API-Server)), plus plugins enabled and disabled |
-| `server.console` | Console lines as they're printed, colors stripped and tokens blanked, `logs:read` only |
+| `server.status`, `server.plugin` | Start, stop, and saves, each with the server’s `phase` and `bootId` (see [Server](API-Server)), plus plugins enabled and disabled |
+| `server.console` | Console lines as they’re printed, colors stripped and tokens blanked, `logs:read` only |
 | `script.log` | Lines Java scripts log, `code` only |
-| `ext.<namespace>.<event>` | Other plugins' events (see [Extensions](Extensions)) |
+| `ext.<namespace>.<event>` | Other plugins’ events (see [Extensions](Extensions)) |
 
 Joins, leaves, kicks, deaths, advancements, chat, skipped nights, boss kills, raids, and server status also go to the history behind `GET /events`.
 

@@ -21,7 +21,7 @@ WorldAPI puts a Minecraft server on HTTP, on Paper, Fabric, or NeoForge, and the
   [Server](API-Server), [Worlds and blocks](API-Worlds-and-blocks), [Players](API-Players),
   [Leaderboards](API-Leaderboards), [Events](API-Events), [Files](API-Files), [Access control](API-Access-control).
 - [WebSocket](WebSocket): live topics, snapshots, and the protocol.
-- [Extensions](Extensions): other plugins' data, as clients read it.
-- [Expansions](Expansions): share your plugin's data through WorldAPI with the expansion API, a small Java library.
-- [Java scripts](Java-scripts): run Java on the server, for those you'd trust with SSH.
+- [Extensions](Extensions): other plugins’ data, as clients read it.
+- [Expansions](Expansions): share your plugin’s data through WorldAPI with the expansion API, a small Java library.
+- [Java scripts](Java-scripts): run Java on the server, for those you’d trust with SSH.
 - [Building from source](Building-from-source), [Architecture](Architecture), [Development](Development), [Releasing](Releasing).

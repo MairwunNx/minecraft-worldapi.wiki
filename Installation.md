@@ -42,9 +42,9 @@ WorldAPI writes `plugins/WorldAPI/config.yml` (`config/worldapi/config.yml` on t
 
 A dedicated mod server serves the same API as Paper, with a few differences:
 
-- Worlds are named by dimension: `overworld`, `the_nether`, `the_end`, and a mod's own as `namespace:path`. Paper's names (`world`, `world_nether`, `world_the_end`) work too, and Paper takes these.
-- WorldAPI's data lives in `world/worldapi/`, its config in `config/worldapi/`.
-- `GET /server/plugins` lists the mods. `/worldapi` needs operator level 2, or `worldapi.admin` from fabric-permissions-api (LuckPerms, for one) or NeoForge's PermissionAPI.
+- Worlds are named by dimension: `overworld`, `the_nether`, `the_end`, and a mod’s own as `namespace:path`. Paper’s names (`world`, `world_nether`, `world_the_end`) work too, and Paper takes these.
+- WorldAPI’s data lives in `world/worldapi/`, its config in `config/worldapi/`.
+- `GET /server/plugins` lists the mods. `/worldapi` needs operator level 2, or `worldapi.admin` from fabric-permissions-api (LuckPerms, for one) or NeoForge’s PermissionAPI.
 - [Java scripts](Java-scripts) run on Paper only.
 
 Next: [First steps](First-steps).
